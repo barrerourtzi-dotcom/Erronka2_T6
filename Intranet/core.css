@@ -1,0 +1,46 @@
+:root {
+    --core-dark: #1E4D2B;   /* PANTONE 350 C */
+    --core-lime: #78BE20;   /* PANTONE 368 C */
+    --core-leaf: #5A8F29;   /* PANTONE 376 C */
+    --core-bg:   #f4f7f2;   /* Fondo suave natural */
+}
+
+body {
+    background-color: var(--core-bg);
+}
+
+/* Barra superior y encabezados en Pantone 350 C */
+.bg-core-dark {
+    background-color: var(--core-dark) !important;
+}
+
+.text-core-dark {
+    color: var(--core-dark) !important;
+}
+
+/* Botón principal en Pantone 368 C con hover en Pantone 376 C */
+.btn-core {
+    background-color: var(--core-lime);
+    border-color: var(--core-lime);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-core:hover, .btn-core:focus {
+    background-color: var(--core-leaf);
+    border-color: var(--core-leaf);
+    color: #ffffff;
+}
+
+/* Alerta de bienvenida corporativa */
+.alert-core {
+    background-color: #e9f5e1;
+    border-left: 5px solid var(--core-lime);
+    color: var(--core-dark);
+}
+
+/* Tarjetas de comentarios con borde lateral verde */
+.card-core {
+    border: 1px solid #dce6d5;
+    border-left: 4px solid var(--core-leaf);
+}
