@@ -18,7 +18,6 @@ body {
     color: var(--core-dark) !important;
 }
 
-/* Botón principal en Pantone 368 C con hover en Pantone 376 C */
 .btn-core {
     background-color: var(--core-lime);
     border-color: var(--core-lime);
