@@ -35,6 +35,14 @@ Hiru alderdi hauek orekatzea ezinbestekoa da **Nazio Batuen 2030 Agendako Garape
 
 -   Baliabideen erabilera eta hondakinak: Plastikoen kentzea (a granel) eta Zero Elikagai Xahutzea (Zero Food Waste).
 
+-   Ekonomia zirkularra eta ekipo elektronikoen kudeaketa:
+
+-   Ekipo elektronikoen berrerabilera eta konponketa sustatzea, hala nola ordenagailuak, eskaneagailuak, kutxako terminalak, inprimagailuak eta sareko ekipoak, haien bizi-zikloa luzatzeko eta hondakin elektronikoen sorrera murrizteko.
+
+-   Ekipo elektronikoen osagaien ingurumen-inpaktua aztertzea (plastikoak, metalak, bateriak, zirkuitu elektronikoak eta bestelako materialak), haien kutsadura-aztarna ezagutzeko eta murrizteko.
+
+-   Erabiltzen ez diren edo konpondu ezin diren ekipoak behar bezala kudeatzea, hondakin elektriko eta elektronikoen (RAEE) araudia betez eta birziklapen egokia bermatuz.
+
 ### **2.2. Gizarte-gaia**
 
 -   Tokiko komunitatearen garapena: Tokiko nekazariekin bidezko erosketa-baldintzak ezartzea eta baserriko lanbidea babestea.
@@ -63,13 +71,17 @@ Hiru alderdi hauek orekatzea ezinbestekoa da **Nazio Batuen 2030 Agendako Garape
 
 Gure supermerkatu-katearen jarduera ekonomikoak zuzeneko eragina du aipatutako erronketan. Horiek minimizatzeko, ekintza zehatz hauek proposatzen ditugu:
 
-### **4.1. Ingurumen-Arloa**
+### **4.1. Ingurumen-Arloa** (hau eta hurrengo puntuk tabla baten bihurtu hobeto??)
 
 -   **Erronka:** Garraioaren isuriak eta klima-aldaketa. **Ekintza:** 0 Km-ko bilketa-rutak ibilgailu % 100 elektrikoen bidez optimizatzea, garraioaren isuriak % 30 murriztuz.
 
 -   **Erronka:** Elikagaien xahutzea eta konpostagarriak ez diren hondakinak. **Ekintza:** "Bigarren aukera" atalak sortzea, estetikoki perfektuak ez diren fruituentzat, eta jangarriak ez diren hondakinak nekazariei ongarri gisa itzultzea.
 
 -   **Erronka:** Plastikoen kutsadura. **Ekintza:** Handizkako salmenta (a granel) % 100era eramatea eta beirazko ontzi itzulgarrien sistema (SDDR) ezartzea.
+
+-   **Erronka:** Ekipo elektronikoen erabilera handia eta hondakin teknologikoen sorrera. **Ekintza:** Ekipo informatiko eta elektronikoen berrerabilera- eta konponketa-politika ezartzea. Ekipoak berrerabili edo beste sail batzuetan erabiltzeko aukera lehenetsiko da, berriak erosi aurretik.
+
+-   **Erronka:** Ekipo elektronikoen osagaiek eragindako ingurumen-inpaktua eta kutsadura. **Ekintza:** Ekipo elektronikoen bizi-zikloaren eta osagaien ingurumen-inpaktuaren azterketa egitea, fabrikazioan, erabileran eta hondakinen kudeaketan sortutako kutsadura-aztarna identifikatuz.
 
 ### **4.2. Gizarte-Arloa**
 
@@ -95,7 +107,11 @@ Gure supermerkatu-katearen jarduera ekonomikoak zuzeneko eragina du aipatutako e
 
 | **Eragin Eremua** | **Adierazlea** | **12 Hilerako Helburua** |
 | --- | --- | --- |
-| Ingurumena (Isuriak)<br>(GJH 13) | Karbono-aztarna saltzen den produktu kg bakoitzeko | 1\. eta 2. irismenetan % 25eko murrizketa |
+| Ingurumena (Isuriak)<br>(GJH 13) | Karbono-aztarna (isurtzen diren co2 gramoak) saltzen den produktu kg bakoitzeko | 1\. eta 2. irismenetan % 25eko murrizketa |
 | Ingurumena (Hondakinak) (GJH 12) | Baztertutako elikagai kg-ak vs. saldutakoak | Xahutzean % 70eko murrizketa |
 | Ingurumena / Gizartea (Materialak) (GJH 12) | Handizka (a granel) saldutako produktu freskoen ehunekoa | % 100 a granel edo ontzi konpostagarrian |
 | Gobernantza / Gizartea(GJH 8, 17) | 0 Km-ko nekazariei egindako zuzeneko erosketen ehunekoa | Zuzeneko akordioetan % 20ko gehikuntza |
+| Ingurumena (Ekonomia zirkularra) | Berrerabilitako edo konpondutako ekipo elektronikoen ehunekoa | Ordezkatutako ekipoen % 30 berrerabiltzea edo konpontzea |
+| Ingurumena (Hondakin elektronikoak) | Ekipo elektronikoen ingurumen-inpaktua eta hondakin elektronikoen kudeaketa (zein da adierazli ordun??) | Ekipoen % 100en bizi-zikloa eta kudeaketa erregistratzea |
+
+Orokorrin: Zein dan gure egoeri eta nora heldu nahiogun landu bida (elektrifikazioñoie, energixa barriztagarrixek…)
