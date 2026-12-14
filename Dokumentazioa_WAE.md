@@ -130,11 +130,7 @@ Core-ren webgune publikoa WordPress 7.1 (es\_ES) da, euskarazko gai propio batek
 | WooCommerce | Aktibo badago, *Denda* orria denda bihurtzen da; adibideko kategoriak eta produktuak |
 | Estiloa | Core-ren koloreak (berdea `#1e4d3a`), Bricolage Grotesque eta DM Sans letra-tipoak Google Fonts-etik |
 
-2026-12-09an W11Bez2 bezerotik egiaztatua: azala `https://www.core.eus`-en kargatzen da, menu honekin: *Hasiera, Denda, Guri buruz, Kontaktua, Dokumentazioa, Ekoizleak*. Nabigatzaileak "Ez da segurua" markatzen du.
-
 &#91;image: Core-ren WordPress webgunea W11Bez2 bezerotik\]
-
-*Core-ren WordPress azala (`https://www.core.eus`), W11Bez2 bezerotik.*
 
 ### Segurtasun kopia
 
