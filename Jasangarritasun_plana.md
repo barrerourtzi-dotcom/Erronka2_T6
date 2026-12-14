@@ -24,10 +24,21 @@ Hiru alderdi hauek orekatzea ezinbestekoa da **Nazio Batuen 2030 Agendako Garape
 
 -   GRI (Global Reporting Initiative) eta ESG Esparrua: Ingurumen, gizarte eta gobernantza (ESG) arloetako adierazleen araberako kudeaketa eta gardentasun-erreportajea.
 
-**2\. ESG Ingurumen Gizarte eta Gobernantza-Alderdiak**
+**2\. Hasierako Egoera eta Diagnostikoa**
+-----------------------------------------
+
+Gaur egun, gure supermerkatu-kateak hiru denda ditu martxan, eta bertako produktuen % 15 inguru soilik erosten zaie zuzenean 0 Km-ko ekoizle ekologikoei; gainontzekoa bitartekarien bidez eta plastikoan ontziratuta iristen da.
+
+Logistikari dagokionez, banaketa-flota errekuntzako ibilgailuek osatzen dute osorik, eta dendetan hilean batez beste 350 kg elikagai fresko baztertzen dira arrazoi estetikoengatik.
+
+Horrez gain, saltokietako ekipo informatikoen zati handi bat zaharkituta dago, eta orain arte ez da izan horiek berrerabiltzeko edo bizi-zikloa neurtzeko protokolo finkorik.
+
+Diagnostiko honek argi erakusten du gure karbono-aztarna eta hondakinen sorrera murrizteko hobekuntza-tarte handia dugula, eta horixe izango da plan honen abiapuntua.
+
+**3\. ESG Ingurumen Gizarte eta Gobernantza-Alderdiak**
 -------------------------------------------------------
 
-### **2.1. Ingurumen-gaia**
+### **3.1. Ingurumen-gaia**
 
 -   Klima-aldaketa eta isuriak: Karbono-aztarnaren murrizketa 0 Km-ko logistikaren eta garraio elektrikoaren bidez.
 
@@ -35,43 +46,43 @@ Hiru alderdi hauek orekatzea ezinbestekoa da **Nazio Batuen 2030 Agendako Garape
 
 -   Baliabideen erabilera eta hondakinak: Plastikoen kentzea (a granel) eta Zero Elikagai Xahutzea (Zero Food Waste).
 
--   Ekonomia zirkularra eta ekipo elektronikoen kudeaketa:
+-   Zabor elektronikoaren eta zabor problematikoaren sorrera:
 
 -   Ekipo elektronikoen berrerabilera eta konponketa sustatzea, hala nola ordenagailuak, eskaneagailuak, kutxako terminalak, inprimagailuak eta sareko ekipoak, haien bizi-zikloa luzatzeko eta hondakin elektronikoen sorrera murrizteko.
 
--   Ekipo elektronikoen osagaien ingurumen-inpaktua aztertzea (plastikoak, metalak, bateriak, zirkuitu elektronikoak eta bestelako materialak), haien kutsadura-aztarna ezagutzeko eta murrizteko.
+-   Ekipo elektronikoen osagaien ingurumen-inpaktua aztertzea (plastikoak, metalak, bateriak, zirkuitu elektronikoak eta bestelako materialak), haien kutsadura-aztarna ezagutzeko eta murrizteko, edota beste material jasangarriagoengatik ordezkatzeko.
 
--   Erabiltzen ez diren edo konpondu ezin diren ekipoak behar bezala kudeatzea, hondakin elektriko eta elektronikoen (RAEE) araudia betez eta birziklapen egokia bermatuz.
+-   Erabiltzen ez diren edo konpondu ezin diren ekipoak behar bezala kudeatzeko politikak ezartzea, hondakin elektriko eta elektronikoen (RAEE) araudia betez eta birziklapen egokia bermatuz.
 
-### **2.2. Gizarte-gaia**
+### **3.2. Gizarte-gaia**
 
 -   Tokiko komunitatearen garapena: Tokiko nekazariekin bidezko erosketa-baldintzak ezartzea eta baserriko lanbidea babestea.
 
--   Osasuna eta elikadura-segurtasuna: Kontsumitzaileei kimikorik gabeko elikagai osasuntsuak eta kalitatezkoak eskaintzea.
+-   Osasuna eta elikadura-segurtasuna: Kontsumitzaileei kimikorik gabeko elikagai osasuntsuak eta kalitatezkoak eskaintzea, nekazaritza ekologikoa praktikatzen duten inguruko nekazariei produktuak erosiz.
 
 -   Lan-baldintzak: Hornikuntza-kate osoan eta dendetako langileengan bidezko ordainsariak eta lan-ingurune seguruak bermatzea.
 
-### **2.3. Gobernantza-gaia (Alderdi ekonomiko eta etikoarekin lotua)**
+### **3.3. Gobernantza-gaia (Alderdi ekonomiko eta etikoarekin lotua)**
 
 -   Gardentasuna eta trazabilitatea: Produktuen jatorria QR kodeen bidez argi eta garbi erakustea.
 
--   Etika eta bidezko kontratazioa: Prezio bidezkoen politika nekazariekin epe luzeko kontratuen bidez.
+-   Etika eta bidezko kontratazioa: Bidezko prezioak adostea nekazariekin, epe luzeko kontratuen bidez.
 
 -   Araudia eta ESG Erreportajea: Europako jasangarritasun-zuzentarauak betetzea eta gardentasun-txostenak egitea.
 
-**3\. Ingurumen eta Gizarte-Erronka Nagusiak**
+**4\. Ingurumen eta Gizarte-Erronka Nagusiak**
 ----------------------------------------------
 
--   Ingurumen-erronkak: Nekazaritza intentsiboaren ondoriozko lurzoruen higadura, uren kutsadura, krisialdi klimatikoa eta plastikoen bidezko kutsadura orokorra.
+-   Ingurumen-erronkak: Nekazaritza intentsiboaren ondoriozko lurzoruen higadura, uren kutsadura, krisialdi klimatikoa, plastikoen bidezko kutsadura orokorra, konponente elektronikoen kutsadura eta beraien osagaiak diren elementu kimikoen berrerabilera eza.
 
 -   Gizarte- eta ekonomia-erronkak: Baserri-ingurunearen despopulatzea, nekazarien belaunaldi-txandakatze falta, elikagaien xahutze masiboa eta elikadura desorekatuaren ondoriozko osasun-arazoak.
 
-**4\. Erronkak Jarduera Ekonomikoarekin Erlazioa eta Ekintza Murriztaileak**
+**5\. Erronkak Jarduera Ekonomikoarekin Erlazioa eta Ekintza Murriztaileak**
 ----------------------------------------------------------------------------
 
 Gure supermerkatu-katearen jarduera ekonomikoak zuzeneko eragina du aipatutako erronketan. Horiek minimizatzeko, ekintza zehatz hauek proposatzen ditugu:
 
-### **4.1. Ingurumen-Arloa** (hau eta hurrengo puntuk tabla baten bihurtu hobeto??)
+### **5.1. Ingurumen-Arloa**
 
 -   **Erronka:** Garraioaren isuriak eta klima-aldaketa. **Ekintza:** 0 Km-ko bilketa-rutak ibilgailu % 100 elektrikoen bidez optimizatzea, garraioaren isuriak % 30 murriztuz.
 
@@ -81,19 +92,19 @@ Gure supermerkatu-katearen jarduera ekonomikoak zuzeneko eragina du aipatutako e
 
 -   **Erronka:** Ekipo elektronikoen erabilera handia eta hondakin teknologikoen sorrera. **Ekintza:** Ekipo informatiko eta elektronikoen berrerabilera- eta konponketa-politika ezartzea. Ekipoak berrerabili edo beste sail batzuetan erabiltzeko aukera lehenetsiko da, berriak erosi aurretik.
 
--   **Erronka:** Ekipo elektronikoen osagaiek eragindako ingurumen-inpaktua eta kutsadura. **Ekintza:** Ekipo elektronikoen bizi-zikloaren eta osagaien ingurumen-inpaktuaren azterketa egitea, fabrikazioan, erabileran eta hondakinen kudeaketan sortutako kutsadura-aztarna identifikatuz.
+-   **Erronka:** Ekipo elektronikoen osagaiek eragindako ingurumen-inpaktua eta kutsadura. **Ekintza:** Ekipo elektronikoen bizi-zikloaren eta osagaien ingurumen-inpaktuaren azterketa egitea, fabrikazioan, erabileran eta hondakinen kudeaketan sortutako kutsadura-aztarna identifikatuz; eta bizi-zikloaren amaierara heldu diren ekipo elektronikoak era zuzenean kudeatzeko prozedimendua ezartzea.
 
-### **4.2. Gizarte-Arloa**
+### **5.2. Gizarte-Arloa**
 
 -   **Erronka:** Nekazarien bideragarritasun ekonomiko falta eta baserri-ingurunearen despopulatzea. **Ekintza:** Gutxieneko prezio bermatua duten epe luzerako kontratuak sinatzea tokiko ekoizleekin.
 
 -   **Erronka:** Elikaduraren inguruko ezagutza falta eta kontsumo deslotua. **Ekintza:** Nutrizio jasangarriari eta elikagaien kontserbazioari buruzko doako tailerrak eta baserrietara bisita gidatuak antolatzea.
 
-### **4.3. Gobernantza-Arloa**
+### **5.3. Gobernantza-Arloa**
 
 -   **Erronka:** Informazio asimetrikoa eta bezeroen mesfidantza ("Greenwashing"). **Ekintza:** Produktu bakoitzaren trazabilitate osoa erakustea QR kideen bidez (baserriaren izena, distantzia, bilketa-data).
 
-**5\. Inpaktuen Azterketa Pertsonengan eta Produkzio-Sektoreetan**
+**6\. Inpaktuen Azterketa Pertsonengan eta Produkzio-Sektoreetan**
 ------------------------------------------------------------------
 
 | **Dimentsioa** | **Inpaktua Pertsonengan (Langileak, Bezeroak, Komunitatea)** | **Inpaktua Produkzio-Sektoreetan (Nekazaritza, Logistika)** |
@@ -102,7 +113,7 @@ Gure supermerkatu-katearen jarduera ekonomikoak zuzeneko eragina du aipatutako e
 | Gizartea (GJH 2, 3, 11) | Tokiko komunitateak landa-eremuko lanpostu duinak mantentzen ditu, eta gizarte-sentsibilizazioa handitzen da nutrizio jasangarriaren bidez. | Nekazaritza-sektoreak gutxieneko errentagarritasun egonkorra lortzen du, belaunaldi-txandakatzea eta baserrien jarraitutasuna bultzatuz. |
 | Gobernantza eta Ekonomia (GJH 8, 17) | Bezeroek eta kontsumitzaileek erosketa-erabaki informatuak eta konfiantzazkoak hartzen dituzte. | Hornikuntza-kate gardena, ustelkeriarik gabea eta bidezko merkataritza-harremanetan oinarritua sortzen da. |
 
-**6\. Adierazleak (KPIak) eta 12 Hilerako Helburuak**
+**7\. Adierazleak (KPIak) eta 12 Hilerako Helburuak**
 -----------------------------------------------------
 
 | **Eragin Eremua** | **Adierazlea** | **12 Hilerako Helburua** |
@@ -111,7 +122,6 @@ Gure supermerkatu-katearen jarduera ekonomikoak zuzeneko eragina du aipatutako e
 | Ingurumena (Hondakinak) (GJH 12) | Baztertutako elikagai kg-ak vs. saldutakoak | Xahutzean % 70eko murrizketa |
 | Ingurumena / Gizartea (Materialak) (GJH 12) | Handizka (a granel) saldutako produktu freskoen ehunekoa | % 100 a granel edo ontzi konpostagarrian |
 | Gobernantza / Gizartea(GJH 8, 17) | 0 Km-ko nekazariei egindako zuzeneko erosketen ehunekoa | Zuzeneko akordioetan % 20ko gehikuntza |
-| Ingurumena (Ekonomia zirkularra) | Berrerabilitako edo konpondutako ekipo elektronikoen ehunekoa | Ordezkatutako ekipoen % 30 berrerabiltzea edo konpontzea |
-| Ingurumena (Hondakin elektronikoak) | Ekipo elektronikoen ingurumen-inpaktua eta hondakin elektronikoen kudeaketa (zein da adierazli ordun??) | Ekipoen % 100en bizi-zikloa eta kudeaketa erregistratzea |
-
-Orokorrin: Zein dan gure egoeri eta nora heldu nahiogun landu bida (elektrifikazioñoie, energixa barriztagarrixek…)
+| Ingurumena (Ekonomia zirkularra) (GJH 8, 9, 12) | Berrerabilitako edo konpondutako ekipo elektronikoen ehunekoa | Ordezkatutako ekipoen % 30 berrerabiltzea edo konpontzea |
+| Ingurumena (Hondakin elektronikoen bizi-zikloa) (11, 12) | Bizi-zikloa dokumentatu den ekipo elektronikoen portzenataia | Ekipoen % 100en bizi-zikloa eta kudeaketa erregistratzea |
+| Ingurumena (Hondakin elektronikoak) (11, 12, 13) | Garbigune baten edo tratamentu planta baten amaitu duten ekipo elektrokioen kg kopurua, sortu den ekipo elektronikoen basura kg bakoitzeko | Baztertutako ekipo elektronikoen % 100 kudeatzaile ziurtatuen bidez tratatzea |
