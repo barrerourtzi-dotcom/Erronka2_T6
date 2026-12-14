@@ -22,6 +22,6 @@
   url: /Dokumentazioa_HW.html
   icon: "⚙"
 - title: Datu-baseak
-  subtitle: Datu-base eta segurtasun estrategia
-  url: /Datu_Base_eta_Segurtasun_Estrategia.html
+  subtitle: MariaDB eta MongoDB
+  url: /Dokumentazioa_DB.html
   icon: "⛁"
