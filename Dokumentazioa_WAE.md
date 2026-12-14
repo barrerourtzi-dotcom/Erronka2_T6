@@ -134,18 +134,22 @@ Core-ren webgune publikoa WordPress 7.1 (es\_ES) da, euskarazko gai propio batek
 
 ### Segurtasun kopia
 
-WordPress-en kopia *All-in-One WP Migration* pluginarekin egiten da. Kopiak gune osoa gordetzen du fitxategi bakarrean (`.wpress`): datu-basea, gaiak, pluginak eta multimedia.
+WordPress-en segurtasun kopiak *UpdraftPlus* pluginarekin egiten dira. Kopia bakoitzak zati hauek gordetzen ditu, bakoitza bere fitxategian: datu-basea, pluginak, gaiak, igoerak (multimedia) eta gainerako fitxategiak. Kopiak eskuz edo automatikoki egin daitezke.
 
 Kopia egiteko:
 
-1. WordPress-eko panelean: **All-in-One WP Migration → Esportatu**.
-2. Aukeratu **Fitxategia**.
-3. Deskargatu sortutako `.wpress` fitxategia eta gorde zerbitzaritik kanpo.
+1. WordPress-eko panelean: **Ajustes → Copias de seguridad UpdraftPlus**.
+2. Sakatu **Hacer una copia de seguridad ahora**, eta markatu datu-basea eta fitxategiak sartzeko aukerak.
+3. Amaitzean, kopia *Copias de seguridad existentes* zerrendan agertzen da. Deskargatu zatiak eta gorde zerbitzaritik kanpo.
+
+Kopia automatikoak *Ajustes* fitxan konfiguratzen dira: fitxategien eta datu-basearen maiztasuna, zenbat kopia gorde, eta urruneko biltegia (adibidez, Google Drive edo FTP).
 
 Kopia berreskuratzeko:
 
-1. WordPress garbi bat instalatu (edo lehendik dagoena erabili) eta plugina instalatu.
-2. **All-in-One WP Migration → Inportatu** eta aukeratu `.wpress` fitxategia.
-3. Onartu gainidazketa; amaitzean, saioa berriro hasi eta **Ezarpenak → Esteka iraunkorrak** gorde.
+1. WordPress-en UpdraftPlus instalatu eta aktibatu. Gune berri bat bada, igo kopiaren fitxategiak *Subir archivos de copia de seguridad* aukerarekin.
+2. *Copias de seguridad existentes* zerrendan, sakatu kopiaren **Restaurar** botoia.
+3. Aukeratu zer berreskuratu (datu-basea, pluginak, gaiak, igoerak, besteak) eta jarraitu urratsei.
+
+*All-in-One WP Migration* gunea XAMPPetik 110. MVra eramateko bakarrik erabili zen (ikus *Egindako urratsak*).
 
 Iturriak: Proxmox-eko 110. eta 111. MVen konfigurazioa eta Deskargak karpetako `Intranet_final.zip`, `core-wordpress-tema-euskera-v2.5.zip` eta `.wpress` fitxategiak.
