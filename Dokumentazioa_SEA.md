@@ -164,7 +164,7 @@ Babeskopia zerbitzariaren disko berean dago; horrek ezabatze akatsetatik babeste
 
 ## 8. Linux programazioak: cron
 
-US-SFTP zerbitzarian (Ubuntu 24.04, 192.168.10.4) bi ataza programatu ditugu cron bidez, root kontuarekin:
+US-SFTP zerbitzarian (Ubuntu 24.04, DMZ, 192.168.20.9) bi ataza programatu ditugu cron bidez, root kontuarekin:
 
 | Script-a | Zer egiten du | Noiz | Loga |
 |---|---|---|---|
