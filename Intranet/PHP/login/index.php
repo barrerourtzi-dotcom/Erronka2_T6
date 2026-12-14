@@ -31,7 +31,7 @@ try {
     $datuak = $stmt->fetch();
 
     header('Content-Type: application/json; charset=utf-8');
-    if ($datuak && ($param->password === $datuak['pasahitza_hash'] || password_verify($param->password, $datuak['pasahitza_hash']))) {
+    if ($datuak && password_verify($param->password, $datuak['pasahitza_hash'])) {
         echo json_encode(['msg' => 'success', 'data' => $datuak], JSON_PRETTY_PRINT);
     } else {
         echo json_encode(['msg' => 'Error: Erabiltzaile edo pasahitz okerra.', 'data' => 0], JSON_PRETTY_PRINT);
