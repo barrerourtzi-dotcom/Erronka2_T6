@@ -1,0 +1,155 @@
+# WAE: Intraneta eta WordPress
+
+Core-ren web zerbitzuak Proxmox-eko **pve1** nodoko bi makinatan daude: intraneta (111. MV) eta WordPress webgune publikoa (110. MV). Biak piztuta daude, eta intranetak `http://192.168.10.7`-n erantzuten du bezeroetatik (2026-12-09an W11Bez2-tik egiaztatua).
+
+| MV | Izena | SE | CPU / RAM | Diskoa | Sarea (bridge) | IPa | Egoera (2026-12-11) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 111 | Intranet-host | Linux | 2 vCPU / 4 GB | 32 GB (SCSI) | vmbr1 (virtio) | 192.168.10.7 | Piztuta, \~9 egun |
+| 110 | US-Wordpress | Linux | 1 vCPU / 4 GB | 32 GB (SCSI) | vmbr2 (virtio) | Berretsi gabe | Piztuta, \~9 egun |
+
+Lotutako beste zerbitzu batzuk: GLPI (100. MV) `192.168.10.3`-n, intranetatik estekatua, eta pfSense (103. MV) suhesi gisa.
+
+&#91;image: Proxmox: pve1 nodoko makinen zerrenda\]
+
+*Proxmox-eko pve1 nodoa: makinen zerrenda (2026-12-09).*
+
+## Intraneta (111. MV, 192.168.10.7)
+
+Intraneta HTML + JavaScript + PHP (PDO) aplikazio bat da, `http://192.168.10.7`-n argitaratua. Saioa hasteko, iruzkinak argitaratzeko eta kudeaketa paneletik ezabatzeko balio du. Datuetarako sarbide guztia biltegiratutako prozeduren bidez egiten da.
+
+### Fitxategien egitura (`Intranet_final`)
+
+| Fitxategia | Funtzioa |
+| --- | --- |
+| `index.html` | Saio-hasiera (*Erabiltzailea*, *Pasahitza*, *Sartu* botoia), Bootstrap 5.3.3 CDNtik |
+| `home.html` | *Core Intraneta* ataria: ongietorria, iruzkin berria, iruzkinen zerrenda, *Kudeaketa* panela eta GLPIrako esteka (`http://192.168.10.3/`) |
+| `js/app.js` | Logika `fetch()` bidez (jQuery gabe): login, logout, getAll, insert, deleteId; erabiltzailea `sessionStorage`-n gordetzen du |
+| `PHP/login/index.php` | `CALL sp_login(:username)` eta pasahitza `password_verify`-rekin egiaztatzen du |
+| `PHP/getAll/index.php` | `CALL sp_get_iruzkinak()` eta JSON itzultzen du |
+| `PHP/insert/index.php` | `CALL sp_insert_iruzkina(:id_erabiltzailea, :izenburua, :mezua)` |
+| `PHP/deleteId/index.php` | `CALL sp_delete_iruzkina(:id)` |
+
+Nabigatzaileak datuak POST bidez bidaltzen ditu `param` parametroan (JSON). PHPk JSON `{msg, data}` batekin erantzuten du. Kontsultek sententzia prestatuak erabiltzen dituzte (`ATTR_EMULATE_PREPARES = false`). JavaScript-ak testua ihes egiten du (`ihes()`) pantailan jarri aurretik, XSS erasoen aurka.
+
+### Bilakaera
+
+1. **Lehen bertsioa** (`Intranet.zip`): jQuery 4.0.0 eta `core.css`.
+2. **Azken bertsioa** (`Intranet_final.zip`): jQuery kendu eta `fetch()` erabiltzen da; iruzkinak ezabatzeko *Kudeaketa* panela eta GLPIrako esteka gehitu dira.
+
+### Bezero batetik egindako proba (2026-12-09)
+
+1. 109\. MVaren (W11Bez2) Proxmox kontsola ireki zen; W11Bez1 (108) itzalita zegoen.
+2. Bezeroaren erabiltzailearekin hasi zen saioa Windows-en.
+3. Edge-n `192.168.10.7` ireki zen.
+4. Emaitza: **"Core - Intraneta"** orria kargatzen da, saio-hasierako formularioarekin. Sarea eta web zerbitzaria ondo daude. Saio-hasiera ez zen probatu.
+
+&#91;image: W11Bez2 bezeroaren kontsola Proxmox-en\]
+
+*109. MVaren (W11Bez2) kontsola Proxmox-en.*
+
+&#91;image: Intranetaren saio-hasiera orria bezerotik\]
+
+*"Core - Intraneta" saio-hasiera orria, W11Bez2-ko Edge-tik `192.168.10.7` irekita.*
+
+Oharra: noVNC kontsolaren teklatua ez dator bat Windows-ekoarekin (gaztelania). `:` eta `/` aldatzen ditu, eta karaktereak galtzen ditu azkar idaztean.
+
+### Datu-basearekiko konexioa
+
+`Intranet_final`-eko PHP fitxategiek XAMPPeko konfigurazioa dute oraindik:
+
+```php
+$host = 'localhost';
+$db   = 'core_intranet';
+$user = 'root';
+$pass = '';
+```
+
+Datu-basea `core_intranet` da, 192.168.10.7 makina berean. PHPek `root` erabiltzen dute oraindik; horren ordez `intranet_web` erabiltzailea (`rol_web` rola) prestatuta dago (ikus *Datu-basea* fitxa).
+
+### Nola erabili intraneta
+
+1. Ireki `http://192.168.10.7` nabigatzailean.
+2. Idatzi erabiltzailea eta pasahitza, eta sakatu **Sartu**.
+3. Hasiera orrian (*Core Intraneta*) zure izena eta rola agertzen dira.
+4. Goiko menuan: **GLPI Ticketing** (GLPIra joateko), **Kudeaketa** (iruzkinak ezabatzeko panela) eta **Irten** (saioa ixteko).
+5. Iruzkin bat idazteko: bete *Izenburua* eta *Mezua*, eta sakatu **Publikatu**.
+6. Iruzkin guztiak beheko zerrendan ikusten dira, egilearekin eta datarekin.
+
+### Iruzkinak eta kudeaketa
+
+Iruzkinak datu-baseko `iruzkinak` taulatik datoz eta `sp_get_iruzkinak()` prozedurak ematen ditu, egilearen izenarekin. Iruzkin berria `sp_insert_iruzkina()` prozedurarekin gordetzen da, saioa hasi duen erabiltzailearen IDarekin.
+
+*Kudeaketa* panelak iruzkin bakoitzaren ondoan **Ezabatu** botoia du, eta `sp_delete_iruzkina()` deitzen du. Orain edonork ezaba ditzake iruzkinak.
+
+Hobeto egiteko modua:
+
+- Ezabatzeko `sp_delete_iruzkina_admin(id_iruzkina, id_erabiltzailea)` erabili. Prozedura hau prest dago datu-basean, eta `fn_da_admin()` funtzioarekin administratzaileak bakarrik uzten du ezabatzen.
+- Erabiltzailearen IDa PHP saio batetik hartu (`session_start()` eta `$_SESSION`), ez nabigatzailetik, inork ez dezan beste baten IDa bidali.
+- *Kudeaketa* botoia admin rolekoei bakarrik erakutsi.
+
+### Saio-hasiera eta pasahitzak
+
+Pasahitzak datu-basean zifratuta daude (bcrypt, `$2y$10$...`). `login/index.php`-k `sp_login()` deitzen du eta pasahitza `password_verify()`-rekin egiaztatzen du. Saioa ondo hasten bada, hasiera orrira (`home.html`) sartzen da.
+
+Azken aldaketa: testu argiko konparazioa kendu da, eta hash-a bakarrik onartzen da:
+
+```php
+if ($datuak && password_verify($param->password, $datuak['pasahitza_hash'])) {
+```
+
+Fitxategi berria (`PHP/login/index.php`) 192.168.10.7-ra igo behar da.
+
+### Kanpo liburutegiak kendu
+
+jQuery kendu da (`jquery-4.0.0.min.js` eta `$.ajax`). Haren ordez nabigatzailearen `fetch()` erabiltzen da, liburutegirik gabe. Egitura berdinak mantentzen dira: datuak `param` parametroan bidaltzen dira JSON gisa, eta PHPk `{msg, data}` itzultzen du. Bootstrap CDNtik kargatzen da oraindik, diseinurako bakarrik.
+
+&#91;embedded content: Datuen ibilbidea · 4 urrats eta erantzuna\]
+
+Nabigatzaileak ez du datu-basea zuzenean ukitzen: app.js-k PHPri eskatzen dio, eta PHPk prozedurak bakarrik deitzen ditu.
+
+## WordPress (110. MV)
+
+Core-ren webgune publikoa WordPress 7.1 (es\_ES) da, euskarazko gai propio batekin: **Core v2.5** (`core-eu`), WooCommerce-rekin bateragarria. 110. MV `vmbr2` bridge-an dago, `vmbr1` barne-saretik bereizita.
+
+### Egindako urratsak
+
+1. **WordPress 7.1 lokalean instalatu** (XAMPP), `wordpress-7.1-es_ES.zip`-etik.
+2. **Gaia garatu** iterazioka, `core-wordpress-theme.zip`-etik `core-wordpress-tema-euskera-v2.5.zip`-era (1.1etik 2.5erako bertsioak).
+3. **Gunea esportatu** *All-in-One WP Migration* pluginarekin (*unlimited* bertsioa, `all-in-one-wp-migration-unlimited-main.zip`): `localhost-wordpress-20261014-102538-398.wpress` kopia (46 MB), 2026-10-14koa.
+4. **Kopia 110. MVan inportatu** plugin berarekin (berretsi gabe).
+
+### Gaiak egiten duena
+
+| Elementua | Xehetasuna |
+| --- | --- |
+| Aktibatzean sortutako orriak | Hasiera (azala), Denda, Guri buruz, Kontaktua, Pribatutasun politika, Lege oharra |
+| Menuak | *Menu nagusia* (Hasiera, Denda, Ekoizleak, Guri buruz, Kontaktua) eta *Oinaldeko menua* |
+| Eduki motak | `productor` (Ekoizleak, dendarainoko km eremuarekin), `produktua` + `produktu_kategoria` taxonomia, `eskaera` (eskaerak), `erantzuna` (inkestaren erantzunak), `dokumentua` (fitxategidun dokumentuak) |
+| Txantiloiak | Ekoizleak, Denda, Guri buruz, Kontaktua, Inkesta, Eskaera, Dokumentazioa, produktu eta ekoizle fitxak |
+| Inprimakiak | Kontaktua (administratzaileari posta bidaltzen dio; nonce eta spamaren aurkako tranpa-eremua), inkesta eta eskaera |
+| WooCommerce | Aktibo badago, *Denda* orria denda bihurtzen da; adibideko kategoriak eta produktuak |
+| Estiloa | Core-ren koloreak (berdea `#1e4d3a`), Bricolage Grotesque eta DM Sans letra-tipoak Google Fonts-etik |
+
+2026-12-09an W11Bez2 bezerotik egiaztatua: azala `https://www.core.eus`-en kargatzen da, menu honekin: *Hasiera, Denda, Guri buruz, Kontaktua, Dokumentazioa, Ekoizleak*. Nabigatzaileak "Ez da segurua" markatzen du.
+
+&#91;image: Core-ren WordPress webgunea W11Bez2 bezerotik\]
+
+*Core-ren WordPress azala (`https://www.core.eus`), W11Bez2 bezerotik.*
+
+### Segurtasun kopia
+
+WordPress-en kopia *All-in-One WP Migration* pluginarekin egiten da. Kopiak gune osoa gordetzen du fitxategi bakarrean (`.wpress`): datu-basea, gaiak, pluginak eta multimedia.
+
+Kopia egiteko:
+
+1. WordPress-eko panelean: **All-in-One WP Migration → Esportatu**.
+2. Aukeratu **Fitxategia**.
+3. Deskargatu sortutako `.wpress` fitxategia eta gorde zerbitzaritik kanpo.
+
+Kopia berreskuratzeko:
+
+1. WordPress garbi bat instalatu (edo lehendik dagoena erabili) eta plugina instalatu.
+2. **All-in-One WP Migration → Inportatu** eta aukeratu `.wpress` fitxategia.
+3. Onartu gainidazketa; amaitzean, saioa berriro hasi eta **Ezarpenak → Esteka iraunkorrak** gorde.
+
+Iturriak: Proxmox-eko 110. eta 111. MVen konfigurazioa eta Deskargak karpetako `Intranet_final.zip`, `core-wordpress-tema-euskera-v2.5.zip` eta `.wpress` fitxategiak.
