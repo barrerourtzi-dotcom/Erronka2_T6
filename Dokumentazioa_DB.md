@@ -199,6 +199,3 @@ MongoDB 105. MVan dago (`localhost:27017`). `Core` datu-baseak `Sentsoreak` bild
 
 ![MongoDB Compass: Core.Sentsoreak bilduma](Irudiak/db-08-mongodb-sentsoreak.png)
 
-*`Core.Sentsoreak` bilduma MongoDB Compass-en (2026-12-11).*
-
-Iturriak: Proxmox-eko 105. MVaren konfigurazioa, bertako DBeaver eta MongoDB Compass (2026-12-11), eta Deskargak karpetako `core_intranet.sql`, `05_core_sinplifikatu.sql` eta `core_final.sql` fitxategiak.
