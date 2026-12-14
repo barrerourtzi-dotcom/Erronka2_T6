@@ -2,10 +2,10 @@
 
 Core-ren web zerbitzuak Proxmox-eko **pve1** nodoko bi makinatan daude: intraneta (111. MV) eta WordPress webgune publikoa (110. MV). Biak piztuta daude, eta intranetak `http://192.168.10.7`-n erantzuten du bezeroetatik (2026-12-09an W11Bez2-tik egiaztatua).
 
-| MV | Izena | SE | CPU / RAM | Diskoa | Sarea (bridge) | IPa | Egoera (2026-12-11) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 111 | Intranet-host | Linux | 2 vCPU / 4 GB | 32 GB (SCSI) | vmbr1 (virtio) | 192.168.10.7 | Piztuta, \~9 egun |
-| 110 | US-Wordpress | Linux | 1 vCPU / 4 GB | 32 GB (SCSI) | vmbr2 (virtio) | Berretsi gabe | Piztuta, \~9 egun |
+| MV | Izena | SE | CPU / RAM | Diskoa | Sarea (bridge) | IPa | 
+| --- | --- | --- | --- | --- | --- | --- | 
+| 111 | Intranet-host | Linux | 2 vCPU / 4 GB | 32 GB (SCSI) | vmbr1 (virtio) | 192.168.10.7 | 
+| 110 | US-Wordpress | Linux | 1 vCPU / 4 GB | 32 GB (SCSI) | vmbr2 (virtio) | Berretsi gabe | 
 
 Lotutako beste zerbitzu batzuk: GLPI (100. MV) `192.168.10.3`-n, intranetatik estekatua, eta pfSense (103. MV) suhesi gisa.
 
