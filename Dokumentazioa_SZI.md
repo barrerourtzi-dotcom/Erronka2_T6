@@ -177,23 +177,29 @@ Karpeten egitura:
 |---|---|---|---|
 | `/sftp` | root | 755 | OpenSSH-k chroot-eko bide osoa root-ena izatea eskatzen du |
 | `/sftp/<erabiltzailea>` | root | 755 | Bera da chroot-a; erabiltzaileak ezin du bertan idatzi |
-| `/sftp/<erabiltzailea>/fitxategiak` | erabiltzailea | 750 | Erabiltzaileak hemen igotzen ditu fitxategiak |
+| `/sftp/<erabiltzailea>/fitxategiak` | erabiltzailea | 700 | Erabiltzaileak hemen igotzen ditu fitxategiak |
 
 Ubuntu 24.04-n SSH socket bidez abiarazten da (`ssh.socket`), eta konfigurazioa aldatu ondoren zerbitzuak ez zuen aldaketa hartzen: erabiltzaileak "Received message too long" errorea jasotzen zuen, ForceCommand aplikatzen ez zelako eta saioak testua idazten zuelako. `ssh.socket` desgaitu eta `ssh` zerbitzua bakarrik utzi dugu.
 
 ### 5.3 Erabiltzaileak eta taldeak
 
-<!-- EGITEKO: erabiltzaile eta talde guztiak sortu eta taula bete (sail bakoitzeko taldea, erabiltzaileak, baimenak). Oraingoz langile1 bakarrik dago, sftpusers taldean. -->
+Sail bakoitzak bere taldea du, eta erabiltzaile bakoitzak bi karpeta ditu bere chroot-aren barruan: pribatua (`fitxategiak`) eta bere sailarena (`saila`). Erabiltzaile guztiak `sftpusers` taldean ere badaude, `Match Group` blokea haiei aplikatzeko.
 
-| Erabiltzailea | Taldeak | Karpeta | Baimenak |
+| Erabiltzailea | Taldeak | `fitxategiak` (pribatua) | `saila` (partekatua) |
 |---|---|---|---|
-| langile1 | sftpusers | `/sftp/langile1/fitxategiak` | Irakurri eta idatzi (berea bakarrik) |
+| obravo | sftpusers, sftp-it | Bera bakarrik (700) | IT sailekoak (`sftp-it`) |
+| jlopez | sftpusers, sftp-finantzak | Bera bakarrik (700) | Finantzak sailekoak (`sftp-finantzak`) |
+| iherran | sftpusers, sftp-erosketak | Bera bakarrik (700) | Erosketak sailekoak (`sftp-erosketak`) |
 
-Erabiltzaileek ez dute kontsolarik (`/usr/sbin/nologin`), eta haien etxeko karpeta `/` da chroot barruan.
+Sailen karpetak `/srv/sftp-sailak/<saila>` direktorioan daude, `root:sftp-<saila>` jabearekin eta **2770** baimenekin: taldekoek bakarrik irakurri eta idatz dezakete, eta *setgid* bitari esker sortzen diren fitxategiak taldearenak dira, sailekide guztiek erabil ditzaten. Erabiltzaileak chroot-ean itxita daudenez, sailaren karpeta haien `/sftp/<erabiltzailea>/saila` karpetan muntatzen da (*bind mount*), eta `/etc/fstab` fitxategian gordeta dago zerbitzaria berrabiaraztean berriro muntatzeko.
+
+Erabiltzaileak eta taldeak [`sftp-sailak.sh`](scripts/sftp-sailak.sh) script-arekin sortu ditugu: zerrenda batetik (`erabiltzailea:saila`) taldeak, karpetak, baimenak eta muntaketak sortzen ditu, eta `/var/log/sftp-sailak.log` fitxategian idazten du. Erabiltzaile edo sail berri bat gehitzeko, zerrendan lerro bat gehitu eta script-a berriro exekutatzea nahikoa da. Erabiltzaileek ez dute kontsolarik (`/usr/sbin/nologin`).
+
+![Taldeak eta karpeten baimenak](Irudiak/szi2-11-sftp-taldeak-karpetak.jpg)
 
 ### 5.4 Sarbidea
 
-Zerbitzarira TCP 22 portutik sare hauetatik sar daiteke, bai zerbitzariko suebakian (`ufw`) bai pfSense-n (DMZko zerbitzarirako arauak):
+Zerbitzarira TCP 22 portutik sare hauetatik bakarrik sar daiteke. Zerbitzariko suebakiak (`ufw`) eta pfSense-k (DMZko zerbitzarirako arauak) mugatzen dute:
 
 | Sarea | Zergatik |
 |---|---|
@@ -201,15 +207,22 @@ Zerbitzarira TCP 22 portutik sare hauetatik sar daiteke, bai zerbitzariko suebak
 | 192.168.40.0/24 (Intraneta) | Langileen ekipoak |
 | 10.20.0.0/24 (OpenVPN) | Etxetik lan egiten duten langileak |
 
+![ufw arauak eta sailen karpeten muntaketak](Irudiak/szi2-12-sftp-ufw-muntaiak.png)
+
 Langileek komando bidez (`sftp`) edo programa grafiko batekin (WinSCP, FileZilla) konekta daitezke, `sftp.core.eus` izenarekin eta 22 portuarekin.
 
 ### 5.5 Probak
 
-<!-- EGITEKO: argazkiak (sftp edo WinSCP konektatuta, pwd = /, put fitxategiak karpetan, ssh ukatuta). DMZra eraman ondoren ufw eta pfSense arauak egiaztatu. -->
-
 | Proba | Emaitza |
 |---|---|
-| `sftp langile1@sftp.core.eus` VPN bidez | Ondo: saioa hasi da |
-| `pwd` | <!-- EGITEKO: `/` --> |
-| `fitxategiak` karpetara fitxategi bat igotzea | <!-- EGITEKO --> |
-| `ssh langile1@sftp.core.eus` | <!-- EGITEKO: kontsolarik gabe (ForceCommand) --> |
+| `sftp obravo@sftp.core.eus` etxetik, VPN bidez | Ondo: saioa hasi da (DNSak 192.168.20.9 ebazten du) |
+| `pwd` | `/`: erabiltzailea bere chroot-ean dago |
+| `ls` | `fitxategiak` eta `saila` bakarrik ikusten ditu |
+| `put` `saila/it-proba.txt` eta `fitxategiak/pribatua.txt` | Ondo: bi fitxategiak igo dira |
+| `cd ../jlopez` | Ukatua: ezin da chroot-etik atera |
+| `jlopez` erabiltzailearekin `ls saila` | Hutsik: ez du IT sailaren `it-proba.txt` ikusten, bere saila Finantzak delako |
+| `ssh obravo@sftp.core.eus` | Ukatua: "This service allows sftp connections only" (ForceCommand) |
+
+![SFTP probak: obravo eta jlopez](Irudiak/szi2-13-sftp-probak.png)
+
+![SSH ukatuta: SFTP bakarrik onartzen da](Irudiak/szi2-14-sftp-ssh-ukatuta.png)
