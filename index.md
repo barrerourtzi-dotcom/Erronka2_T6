@@ -47,7 +47,7 @@ title: 2. Erronka
     <h3>HW</h3>
     <p>Aurrekostua, osagaiak, tresnak, hondakinak eta tailerra.</p>
   </a>
-  <a class="card" href="Datu_Base_eta_Segurtasun_Estrategia.html">
+  <a class="card" href="Dokumentazioa_DB.html">
     <div class="card-icon">⛁</div>
     <h3>Datu-baseak</h3>
     <p>MySQL eta MongoDB, erabiltzaileak eta baimenak.</p>
