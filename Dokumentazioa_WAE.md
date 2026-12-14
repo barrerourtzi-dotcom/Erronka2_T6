@@ -140,13 +140,18 @@ Kopia egiteko:
 
 1. WordPress-eko panelean: **Ajustes → Copias de seguridad UpdraftPlus**.
 2. Sakatu **Hacer una copia de seguridad ahora**, eta markatu datu-basea eta fitxategiak sartzeko aukerak.
-3. Amaitzean, kopia *Copias de seguridad existentes* zerrendan agertzen da. Deskargatu zatiak eta gorde zerbitzaritik kanpo.
+3. Amaitzean, kopia *Copias de seguridad existentes* zerrendan agertzen da, eta NASera bidaltzen da.
 
-Kopia automatikoak *Ajustes* fitxan konfiguratzen dira: fitxategien eta datu-basearen maiztasuna, zenbat kopia gorde, eta urruneko biltegia (adibidez, Google Drive edo FTP).
+Kopiak automatizatuta daude eta NASean gordetzen dira. Programazioa *Ajustes* fitxan dago:
+
+| Zer | Maiztasuna | Ordua | Non |
+| --- | --- | --- | --- |
+| Datuak (datu-basea) | Egunero | 01:49 | NAS |
+| Webgunea (pluginak, gaiak, igoerak eta beste fitxategiak) | Astero | 01:49 | NAS |
 
 Kopia berreskuratzeko:
 
-1. WordPress-en UpdraftPlus instalatu eta aktibatu. Gune berri bat bada, igo kopiaren fitxategiak *Subir archivos de copia de seguridad* aukerarekin.
+1. WordPress-en UpdraftPlus instalatu eta aktibatu. Gune berri bat bada, ekarri kopiaren fitxategiak NAStik eta igo *Subir archivos de copia de seguridad* aukerarekin.
 2. *Copias de seguridad existentes* zerrendan, sakatu kopiaren **Restaurar** botoia.
 3. Aukeratu zer berreskuratu (datu-basea, pluginak, gaiak, igoerak, besteak) eta jarraitu urratsei.
 
