@@ -89,13 +89,13 @@ Intranetako bi bezeroek esparru honetatik hartu dute IPa:
 
 ### 4.1 Ostalari birtualak
 
-Web zerbitzu guztiak Apache-rekin daude, eta bakoitzak bere ostalari birtuala du, izenaren arabera (`ServerName`). Guztiek HTTPS erabiltzen dute. GLPI-n eta intranetan 80 portura sartzen denari 443ra birbideratzen zaio.
+Web zerbitzu guztiak Apache-rekin daude, eta bakoitzak bere ostalari birtuala du, izenaren arabera (`ServerName`). Guztiek HTTPS erabiltzen dute. GLPI-n eta WordPress-en 80 portura sartzen denari 443ra birbideratzen zaio.
 
 | Izena | Zerbitzaria | DocumentRoot | 80 portua | 443 portua | Ziurtagiria |
 |---|---|---|---|---|---|
 | www.core.eus | US-Wordpress | `/srv/www/wordpress` | `wordpress.conf` | `wordpress-ssl.conf` | Auto-sinatua (`www.core.eus`, `core.eus`) |
 | glpi.core.eus | GLPI | `/var/www/glpi/public` | `glpi.conf` (birbideraketa) | `glpi-ssl.conf` | Auto-sinatua (`glpi.core.eus`) |
-| intranet.core.eus | Intranet-host | `/var/www/html/Intranet` | `intranet.conf` (birbideraketa) | `intranet-ssl.conf` | Auto-sinatua (`intranet.core.eus`) |
+| intranet.core.eus | Intranet-host | `/var/www/html/Intranet` | `intranet.conf` | `intranet-ssl.conf` | Auto-sinatua (`intranet.core.eus`) |
 
 Ziurtagiriak `openssl`-rekin sortu ditugu, RSA 2048 gakoarekin eta izena `subjectAltName` eremuan, nabigatzaile modernoek eremu hori eskatzen dutelako. Gako pribatuak `/etc/ssl/private/` karpetan daude, root-ek bakarrik irakur ditzan (600 baimenak).
 
@@ -107,7 +107,7 @@ WordPress DMZn dago, Internetetik sar daitekeen zerbitzu bakarra delako: erasore
 - WordPress-en `siteurl` eta `home` aukerak `https://www.core.eus` gisa jarri ditugu. Lehen IPa zuten, eta nabigatzaileak IPra birbideratzen zuen izenarekin sartzean.
 - `ssl` modulua gaitu dugu (`a2enmod ssl`).
 
-<!-- EGITEKO: argazkiak (https://www.core.eus nabigatzailean, wordpress-ssl.conf). -->
+Proba: `http://www.core.eus` irekitzean nabigatzaileak `https://www.core.eus`-ra birbideratzen du. Domeinutik kanpoko ekipo batean nabigatzaileak abisua erakusten du, ziurtagiria auto-sinatua delako eta ekipo horrek ez duelako fidagarritzat hartzen.
 
 ### 4.3 GLPI (glpi.core.eus)
 
@@ -117,15 +117,15 @@ WordPress DMZn dago, Internetetik sar daitekeen zerbitzu bakarra delako: erasore
 - GLPI-ren konfigurazioan aplikazioaren URLa `https://glpi.core.eus` da, jakinarazpenetako estekak izen horrekin sortzeko.
 - Ziurtagiria domeinuko ekipoetara GPO bidez banatu dugu (`ziurtagiriak` GPOa, ikus SEA dokumentazioa), nabigatzaileak abisurik ez emateko.
 
-<!-- EGITEKO: argazkiak (https://glpi.core.eus giltzarrapoarekin, glpi-ssl.conf). -->
+![https://glpi.core.eus: GLPIren saio-hasiera, core.lan LDAP jatorriarekin](Irudiak/szi2-15-https-glpi.jpg)
 
 ### 4.4 Intraneta (intranet.core.eus)
 
 - Intraneta HTML, CSS, JavaScript eta PHP-z egindako web aplikazioa da, eta MariaDB datu-basea erabiltzen du (zerbitzari berean, `127.0.0.1:3306`, kanpotik sartu ezin dena).
-- Hasieran `000-default.conf` ostalariak zerbitzatzen zuen 80 portuan. Desgaitu egin dugu, eta `intranet.conf` (80, birbideraketa) eta `intranet-ssl.conf` (443) sortu ditugu.
-- `curl -I http://intranet.core.eus` probarekin `301 Moved Permanently` erantzuna egiaztatu dugu.
+- Hasieran `000-default.conf` ostalariak zerbitzatzen zuen 80 portuan. Desgaitu egin dugu, eta `intranet.conf` (80) eta `intranet-ssl.conf` (443) sortu ditugu.
+- Intranetaren saio-hasiera `https://intranet.core.eus` helbidean zerbitzatzen da.
 
-<!-- EGITEKO: argazkiak (https://intranet.core.eus, apache2ctl -S, curl -I). -->
+![https://intranet.core.eus: intranetaren saio-hasiera](Irudiak/szi2-16-https-intranet.jpg)
 
 ### 4.5 Jitsi Meet
 
