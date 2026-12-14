@@ -73,4 +73,4 @@ title: 2. Erronka
 
 ## Biltegia
 
-Iturburu-fitxategiak eta aldaketen historia GitHub-en daude: [barrerourtzi-dotcom/Erronka1_T6](https://github.com/barrerourtzi-dotcom/Erronka1_T6)
+Iturburu-fitxategiak eta aldaketen historia GitHub-en daude: [barrerourtzi-dotcom/Erronka2_T6](https://github.com/barrerourtzi-dotcom/Erronka2_T6)
