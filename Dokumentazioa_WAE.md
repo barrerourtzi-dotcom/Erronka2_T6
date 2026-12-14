@@ -2,14 +2,14 @@
 
 Core-ren web zerbitzuak Proxmox-eko **pve1** nodoko bi makinatan daude: intraneta (111. MV) eta WordPress webgune publikoa (110. MV). Biak piztuta daude, eta intranetak `http://192.168.10.7`-n erantzuten du bezeroetatik (2026-12-09an W11Bez2-tik egiaztatua).
 
-| MV | Izena | SE | CPU / RAM | Diskoa | Sarea (bridge) | IPa | 
-| --- | --- | --- | --- | --- | --- | --- | 
-| 111 | Intranet-host | Linux | 2 vCPU / 4 GB | 32 GB (SCSI) | vmbr1 (virtio) | 192.168.10.7 | 
-| 110 | US-Wordpress | Linux | 1 vCPU / 4 GB | 32 GB (SCSI) | vmbr2 (virtio) | Berretsi gabe | 
+| MV | Izena | SE | CPU / RAM | Diskoa | Sarea (bridge) | IPa |
+| --- | --- | --- | --- | --- | --- | --- |
+| 111 | Intranet-host | Linux | 2 vCPU / 4 GB | 32 GB (SCSI) | vmbr1 (virtio) | 192.168.10.7 |
+| 110 | US-Wordpress | Linux | 1 vCPU / 4 GB | 32 GB (SCSI) | vmbr2 (virtio) | Berretsi gabe |
 
 Lotutako beste zerbitzu batzuk: GLPI (100. MV) `192.168.10.3`-n, intranetatik estekatua, eta pfSense (103. MV) suhesi gisa.
 
-&#91;image: Proxmox: pve1 nodoko makinen zerrenda\]
+![Proxmox: pve1 nodoko makinen zerrenda](Irudiak/wae2-01-proxmox-pve1.jpg)
 
 *Proxmox-eko pve1 nodoa: makinen zerrenda (2026-12-09).*
 
@@ -43,11 +43,11 @@ Nabigatzaileak datuak POST bidez bidaltzen ditu `param` parametroan (JSON). PHPk
 3. Edge-n `192.168.10.7` ireki zen.
 4. Emaitza: **"Core - Intraneta"** orria kargatzen da, saio-hasierako formularioarekin. Sarea eta web zerbitzaria ondo daude. Saio-hasiera ez zen probatu.
 
-&#91;image: W11Bez2 bezeroaren kontsola Proxmox-en\]
+![W11Bez2 bezeroaren kontsola Proxmox-en](Irudiak/wae2-02-w11bez2-kontsola.jpg)
 
 *109. MVaren (W11Bez2) kontsola Proxmox-en.*
 
-&#91;image: Intranetaren saio-hasiera orria bezerotik\]
+![Intranetaren saio-hasiera orria bezerotik](Irudiak/wae2-03-intranet-login.png)
 
 *"Core - Intraneta" saio-hasiera orria, W11Bez2-ko Edge-tik `192.168.10.7` irekita.*
 
@@ -103,7 +103,7 @@ Fitxategi berria (`PHP/login/index.php`) 192.168.10.7-ra igo behar da.
 
 jQuery kendu da (`jquery-4.0.0.min.js` eta `$.ajax`). Haren ordez nabigatzailearen `fetch()` erabiltzen da, liburutegirik gabe. Egitura berdinak mantentzen dira: datuak `param` parametroan bidaltzen dira JSON gisa, eta PHPk `{msg, data}` itzultzen du. Bootstrap CDNtik kargatzen da oraindik, diseinurako bakarrik.
 
-&#91;embedded content: Datuen ibilbidea · 4 urrats eta erantzuna\]
+![Datuen ibilbidea · 4 urrats eta erantzuna](Irudiak/wae2-04-datuen-ibilbidea.png)
 
 Nabigatzaileak ez du datu-basea zuzenean ukitzen: app.js-k PHPri eskatzen dio, eta PHPk prozedurak bakarrik deitzen ditu.
 
@@ -130,7 +130,7 @@ Core-ren webgune publikoa WordPress 7.1 (es\_ES) da, euskarazko gai propio batek
 | WooCommerce | Aktibo badago, *Denda* orria denda bihurtzen da; adibideko kategoriak eta produktuak |
 | Estiloa | Core-ren koloreak (berdea `#1e4d3a`), Bricolage Grotesque eta DM Sans letra-tipoak Google Fonts-etik |
 
-&#91;image: Core-ren WordPress webgunea W11Bez2 bezerotik\]
+![Core-ren WordPress webgunea W11Bez2 bezerotik](Irudiak/wae2-05-wordpress-bezerotik.jpg)
 
 ### Segurtasun kopia
 
