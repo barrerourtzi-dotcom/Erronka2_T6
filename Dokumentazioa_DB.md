@@ -1,4 +1,4 @@
-# Datu-basea&#32;
+# Datu-basea
 
 Core-k bi datu-base ditu. Intranetarena MariaDB-ko `core_intranet` da (4 taula, 3 bista, 7 auditoria-trigger eta CRUD prozedurak), `192.168.10.7:3306`-n. Bestea MongoDB-ko `Core` da, 105. MVan (`localhost:27017`), sentsoreen datuekin. Biak 105. MVtik kudeatzen dira: MariaDB DBeaver-ekin eta MongoDB MongoDB Compass-ekin.
 
@@ -8,7 +8,7 @@ Core-k bi datu-base ditu. Intranetarena MariaDB-ko `core_intranet` da (4 taula, 
 
 Makina Proxmox-eko **pve1** nodoan dago (*core-cluster*, 192.168.71.185). Ez du QEMU Guest Agent-ik, beraz Proxmox-ek ez du bere IPa erakusten.
 
-&#91;image: Proxmox: pve1 nodoko makinen zerrenda, 105 (Databasea) barne\]
+![Proxmox: pve1 nodoko makinen zerrenda, 105 (Databasea) barne](Irudiak/db-01-proxmox-pve1.jpg)
 
 *Proxmox-eko pve1 nodoa: makinen zerrenda (2026-12-09).*
 
@@ -123,11 +123,11 @@ Funtzioak bi prozedura berritan erabiltzen dira:
 - `sp_get_erabiltzaile_jarduera()`: erabiltzaile bakoitza, bere rola, iruzkin kopurua eta admin den.
 - `sp_delete_iruzkina_admin(id_iruzkina, id_erabiltzailea)`: iruzkina ezabatzen du, baina `fn_da_admin` = 1 bada bakarrik.
 
-&#91;image: DBeaver: funtzioak eta prozedurak core\_intranet-en\]
+![DBeaver: funtzioak eta prozedurak core_intranet-en](Irudiak/db-02-dbeaver-funtzioak-prozedurak.png)
 
 *Funtzioak (f ikonoa) eta prozedurak DBeaver-en.*
 
-&#91;image: CALL sp\_get\_erabiltzaile\_jarduera emaitza\]
+![CALL sp_get_erabiltzaile_jarduera emaitza](Irudiak/db-03-sp-erabiltzaile-jarduera.png)
 
 *`CALL sp_get_erabiltzaile_jarduera();` emaitza. Une honetan erabiltzaile guztiek IT rola dute.*
 
@@ -135,7 +135,7 @@ Funtzioak bi prozedura berritan erabiltzen dira:
 
 Triggerrek aldaketa bakoitza `auditoria_historikoa` taulan gordetzen dute. Pasahitzak zifratzean 5 erabiltzaile aldatu ziren, eta `tr_erabiltzaileak_update` triggerrak 5 UPDATE erregistro sortu zituen.
 
-&#91;image: auditoria\_historikoa taula triggerren erregistroekin\]
+![auditoria_historikoa taula triggerren erregistroekin](Irudiak/db-04-auditoria-historikoa.png)
 
 *`auditoria_historikoa`: azken erregistroak (UPDATE eta INSERT).*
 
@@ -153,11 +153,11 @@ Saio-hasieran PHPk `password_verify()` erabiltzen du pasahitza hash-arekin konpa
 
 DBeaver-ek (105. MVan) *intranet host* konexioa du (`192.168.10.7:3306`). `core_intranet` datu-basean 4 taulak, 3 bistak eta 13 prozedurak ikusten dira.
 
-&#91;image: DBeaver: core\_intranet datu-basearen egitura\]
+![DBeaver: core_intranet datu-basearen egitura](Irudiak/db-05-dbeaver-egitura.png)
 
 *`core_intranet`-en egitura DBeaver-en: taulak, bistak eta prozedurak (2026-12-11).*
 
-&#91;image: DBeaver: iruzkinak taularen datuak\]
+![DBeaver: iruzkinak taularen datuak](Irudiak/db-06-dbeaver-iruzkinak.png)
 
 *`iruzkinak` taularen datuak: intranetatik argitaratutako 2 iruzkin (2026-12-11).*
 
@@ -183,7 +183,7 @@ SET DEFAULT ROLE rol_web FOR 'intranet_web'@'localhost';
 
 Scripta `root`-ekin exekutatu zen SSH bidez (`sudo mysql`). Emaitza: `core_irakurlea`-k `rol_irakurlea` du rol lehenetsi gisa, eta `vw_erabiltzaile_jarduera` bistak funtzioak erabiltzen ditu.
 
-&#91;image: MariaDB: core\_irakurlea-ren baimenak eta vw\_erabiltzaile\_jarduera bista\]
+![MariaDB: core_irakurlea-ren baimenak eta vw_erabiltzaile_jarduera bista](Irudiak/db-07-core-irakurlea-baimenak.png)
 
 *`SHOW GRANTS` eta `vw_erabiltzaile_jarduera` bista (pasahitzaren hash-a ezkutatuta).*
 
@@ -199,7 +199,7 @@ Datu-basea beste makina batetik erabiltzen da: 105. MVko DBeaver-ek 192.168.10.7
 
 MongoDB 105. MVan dago (`localhost:27017`). `Core` datu-baseak `Sentsoreak` bilduma du, 26 dokumenturekin (2026-12-11). Dokumentu bakoitza *arduino-mega-puerta* gailuaren irakurketa bat da: `dispositivo`, `temperatura_c`, `humedad_pct`, `fecha` eta `simulado` eremuak ditu.
 
-&#91;image\]
+![MongoDB Compass: Core.Sentsoreak bilduma](Irudiak/db-08-mongodb-sentsoreak.png)
 
 *`Core.Sentsoreak` bilduma MongoDB Compass-en (2026-12-11).*
 
