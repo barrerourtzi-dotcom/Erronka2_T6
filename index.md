@@ -20,12 +20,12 @@ title: 2. Erronka
   <a class="card" href="Dokumentazioa_SEA.html">
     <div class="card-icon">◧</div>
     <h3>SEA</h3>
-    <p>Active Directory, OUak, erabiltzaileak, GPOak eta inprimaketa.</p>
+    <p>Baso-konfiantza, DFS, GPOak, babeskopia, cron, PowerShell eta urruneko administrazioa.</p>
   </a>
   <a class="card" href="Dokumentazioa_SZI.html">
     <div class="card-icon">⇄</div>
     <h3>SZI</h3>
-    <p>DHCP, DNS eta Jitsi Meet audio eta bideo zerbitzua.</p>
+    <p>DNS, DHCP, HTTPS web zerbitzariak (WordPress, GLPI, intraneta) eta SFTP.</p>
   </a>
   <a class="card" href="Dokumentazioa_SB.html">
     <div class="card-icon">▦</div>
