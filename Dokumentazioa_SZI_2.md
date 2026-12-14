@@ -1,0 +1,213 @@
+# 2. Erronka: SZI dokumentazioa
+
+T6 taldea. Core enpresa (core.lan / core.eus).
+
+## 1. Zerbitzuen laburpena
+
+| Zerbitzua | Zerbitzaria | IPa | Sarea | Izena |
+|---|---|---|---|---|
+| DNS eta DHCP | WS_T6 (Windows Server 2019) | 192.168.10.1 | Infraestruktura | ws_t6.core.lan |
+| Web: GLPI | GLPI (Ubuntu) | 192.168.10.3 | Infraestruktura | glpi.core.eus |
+| Web: intraneta | Intranet-host (Ubuntu) | 192.168.10.7 | Infraestruktura | intranet.core.eus |
+| Web: WordPress | US-Wordpress (Ubuntu) | 192.168.20.10 | DMZ | www.core.eus |
+| Bideokonferentzia: Jitsi Meet | US-Jitsi (Ubuntu) | 192.168.10.2 | Infraestruktura | jitsi.core.eus |
+| Fitxategi-transferentzia: SFTP | US-SFTP (Ubuntu 24.04) | 192.168.10.4 | Infraestruktura | sftp.core.eus |
+| Biltegiratzea: NAS | OpenMediaVault (fisikoa) | 192.168.71.188 | Klaseko sarea | nas.core.eus |
+
+Barneko zerbitzariak Infraestruktura sarean daude (192.168.10.0/24), eta Internetera ateratzen den WordPress DMZn (192.168.20.0/24), barneko saretik bereizita. Langileen ekipoak Intranetan daude (192.168.40.0/24), eta etxetik VPN bidez sartzen dira (10.20.0.0/24). Sare arteko trafikoa pfSense suebakiak kontrolatzen du.
+
+## 2. DNS
+
+### 2.1 Zonak
+
+DNS zerbitzaria WS_T6 da, eta zona guztiak Active Directoryn integratuta daude: domeinu-kontrolatzaile berri bat gehitzen bada, zonak automatikoki erreplikatzen dira eta ez da bigarren mailako zonarik sortu behar.
+
+| Zona | Mota | Zertarako |
+|---|---|---|
+| `core.lan` | Zuzena | Domeinu barnekoa: domeinu-kontrolatzailea, ekipoak eta AD zerbitzuak (SRV erregistroak). Ekipoek beren erregistroak automatikoki eguneratzen dituzte |
+| `_msdcs.core.lan` | Zuzena | Active Directoryk sortzen duen zona, domeinu-kontrolatzaileak aurkitzeko |
+| `core.eus` | Zuzena | Erabiltzaileek erabiltzen dituzten zerbitzuen izenak (web, SFTP, bideokonferentzia, NAS) |
+| `10.168.192.in-addr.arpa` | Alderantzizkoa | Infraestruktura sareko IPetatik izena lortzeko |
+| `20.168.192.in-addr.arpa` | Alderantzizkoa | DMZko IPetatik izena lortzeko |
+
+`core.lan` barneko izena da eta ez da Interneten ateratzen. `core.eus` enpresaren izen publikoa da: barnean DNS zerbitzari honek ebazten du, barneko IPekin, eta horrela langileek izen bera erabiltzen dute bulegoan zein etxetik (VPNak WS_T6 erabiltzen du DNS gisa). Interneterako DNS publikoan WordPress (`www.core.eus`) bakarrik argitaratu beharko litzateke, DMZn dagoen zerbitzu bakarra delako.
+
+![Zona zuzenak](Irudiak/szi2-02-dns-zona-zuzenak.png)
+
+![Alderantzizko zonak](Irudiak/szi2-04-dns-alderantzizko-zonak.png)
+
+### 2.2 Erregistroak
+
+`core.eus` zonako erregistroak:
+
+| Izena | Mota | IPa | Zerbitzua |
+|---|---|---|---|
+| (zona) | SOA, NS | ws_t6.core.lan | Zonaren agintaritza |
+| glpi.core.eus | A | 192.168.10.3 | GLPI |
+| intranet.core.eus | A | 192.168.10.7 | Intraneta |
+| jitsi.core.eus | A | 192.168.10.2 | Jitsi Meet |
+| www.core.eus | A | 192.168.20.10 | WordPress |
+| nas.core.eus | A | 192.168.71.188 | NAS (OpenMediaVault) |
+| sftp.core.eus | A | 192.168.20.9 | SFTP <!-- EGITEKO: SFTP zerbitzaria 192.168.10.4 da; erregistroa eta PTRa zuzendu eta argazkiak berriro atera --> |
+
+![core.eus zonaren erregistroak](Irudiak/szi2-03-dns-core-eus.png)
+
+Alderantzizko zonetan zerbitzari bakoitzaren PTR erregistroa dago, izen osoarekin (`jitsi.core.eus.`, `glpi.core.eus.`, `intranet.core.eus.`, `www.core.eus.`, `sftp.core.eus.`). PTR erregistroek IP batetik izena lortzeko balio dute: adibidez, logetan IPen ordez izenak ikusteko, eta posta-zerbitzari batzuek ere egiaztatzen dute.
+
+![10.168.192.in-addr.arpa zonako PTR erregistroak](Irudiak/szi2-05-dns-ptr-10.png)
+
+![20.168.192.in-addr.arpa zonako PTR erregistroak](Irudiak/szi2-06-dns-ptr-20.png)
+
+### 2.3 Baldintzapeko birbidaltzailea
+
+2. enpresaren domeinuko izenak ebazteko, `sirena.lan` zonarako baldintzapeko birbidaltzaile bat dugu, WS-Sirena zerbitzarira (192.168.30.1) zuzendua, IPsec VPNaren bidez. Xehetasunak SEA dokumentazioan.
+
+## 3. DHCP
+
+DHCP zerbitzaria WS_T6 da, eta bi esparru ditu:
+
+| Esparrua | Sarea | Tartea | Atebidea (003) | DNS (006) | Domeinua (015) |
+|---|---|---|---|---|---|
+| `dhcp` | 192.168.10.0/24 (Infraestruktura) | 1. erronkan definitua | 192.168.10.254 | 192.168.10.1 | core.lan |
+| `Vlan40` | 192.168.40.0/24 (Intraneta) | 192.168.40.50 – 192.168.40.250 | 192.168.40.254 | 192.168.10.1 | core.lan |
+
+DHCP zerbitzari bakarra erabiltzen dugu sare guztietarako, esleipen guztiak leku bakarrean ikusteko eta DNS dinamikoa domeinuarekin integratzeko. Intranetako ekipoak beste sare batean daudenez, pfSense-k DHCP eskaerak WS_T6 zerbitzarira birbidaltzen ditu (DHCP relay). Esparru bakoitzak bere sareko atebidea ematen du (pfSense-ren interfazea), eta DNS gisa beti WS_T6, domeinuko izenak ebazteko.
+
+Zerbitzariek (GLPI, intraneta, Jitsi, SFTP, WordPress) IP finkoa dute, haien IPa DNS erregistroetan eta suebakiaren arauetan erabiltzen delako.
+
+![DHCP esparruak WS_T6 zerbitzarian](Irudiak/szi2-07-dhcp-esparruak.png)
+
+![Vlan40 esparruaren helbide-tartea](Irudiak/szi2-08-dhcp-tartea-40.png)
+
+![Vlan40 esparruaren aukerak](Irudiak/szi2-09-dhcp-aukerak-40.png)
+
+Intranetako bi bezeroek esparru honetatik hartu dute IPa:
+
+![Vlan40 esparruko esleipenak: W11Bez1 eta W11Bez2](Irudiak/szi2-10-dhcp-esleipenak-40.png)
+
+## 4. Web zerbitzariak
+
+### 4.1 Ostalari birtualak
+
+Web zerbitzu guztiak Apache-rekin daude, eta bakoitzak bere ostalari birtuala du, izenaren arabera (`ServerName`). Guztiek HTTPS erabiltzen dute. GLPI-n eta intranetan 80 portura sartzen denari 443ra birbideratzen zaio.
+
+| Izena | Zerbitzaria | DocumentRoot | 80 portua | 443 portua | Ziurtagiria |
+|---|---|---|---|---|---|
+| www.core.eus | US-Wordpress | `/srv/www/wordpress` | `wordpress.conf` | `wordpress-ssl.conf` | Auto-sinatua (`www.core.eus`, `core.eus`) |
+| glpi.core.eus | GLPI | `/var/www/glpi/public` | `glpi.conf` (birbideraketa) | `glpi-ssl.conf` | Auto-sinatua (`glpi.core.eus`) |
+| intranet.core.eus | Intranet-host | `/var/www/html/Intranet` | `intranet.conf` (birbideraketa) | `intranet-ssl.conf` | Auto-sinatua (`intranet.core.eus`) |
+
+Ziurtagiriak `openssl`-rekin sortu ditugu, RSA 2048 gakoarekin eta izena `subjectAltName` eremuan, nabigatzaile modernoek eremu hori eskatzen dutelako. Gako pribatuak `/etc/ssl/private/` karpetan daude, root-ek bakarrik irakur ditzan (600 baimenak).
+
+### 4.2 WordPress (www.core.eus)
+
+WordPress DMZn dago, Internetetik sar daitekeen zerbitzu bakarra delako: erasoren bat jasoz gero, ez du barneko sarera zuzenean sartzerik.
+
+- Apache-ren 443 ostalari birtualak hasieran `/var/www/html` zuen DocumentRoot gisa, eta Apache-ren lehenetsitako orria erakusten zuen; `/srv/www/wordpress` jarri dugu, `Require all granted` eta `AllowOverride All` aukerekin (WordPress-en `.htaccess` fitxategiak funtzionatzeko).
+- WordPress-en `siteurl` eta `home` aukerak `https://www.core.eus` gisa jarri ditugu. Lehen IPa zuten, eta nabigatzaileak IPra birbideratzen zuen izenarekin sartzean.
+- `ssl` modulua gaitu dugu (`a2enmod ssl`).
+
+<!-- EGITEKO: argazkiak (https://www.core.eus nabigatzailean, wordpress-ssl.conf). -->
+
+### 4.3 GLPI (glpi.core.eus)
+
+- GLPI 10.0.18 bertsioak `public` karpeta erabiltzea gomendatzen du DocumentRoot gisa, `config/` eta `files/` karpetak webetik ez ikusteko. Horregatik `/var/www/glpi/public` jarri dugu, `RewriteEngine` arauekin (eskaera guztiak `index.php`-ra).
+- 80 portuko ostalariak `Redirect permanent` egiten du `https://glpi.core.eus/`-ra.
+- PHP-n `session.cookie_secure = On` eta `session.cookie_httponly = On` jarri ditugu: saio-cookiea HTTPS bidez bakarrik bidaltzen da eta JavaScript-ek ezin du irakurri. GLPI-k abisua ematen zuen aukera hori gabe.
+- GLPI-ren konfigurazioan aplikazioaren URLa `https://glpi.core.eus` da, jakinarazpenetako estekak izen horrekin sortzeko.
+- Ziurtagiria domeinuko ekipoetara GPO bidez banatu dugu (`ziurtagiriak` GPOa, ikus SEA dokumentazioa), nabigatzaileak abisurik ez emateko.
+
+<!-- EGITEKO: argazkiak (https://glpi.core.eus giltzarrapoarekin, glpi-ssl.conf). -->
+
+### 4.4 Intraneta (intranet.core.eus)
+
+- Intraneta HTML, CSS, JavaScript eta PHP-z egindako web aplikazioa da, eta MariaDB datu-basea erabiltzen du (zerbitzari berean, `127.0.0.1:3306`, kanpotik sartu ezin dena).
+- Hasieran `000-default.conf` ostalariak zerbitzatzen zuen 80 portuan. Desgaitu egin dugu, eta `intranet.conf` (80, birbideraketa) eta `intranet-ssl.conf` (443) sortu ditugu.
+- `curl -I http://intranet.core.eus` probarekin `301 Moved Permanently` erantzuna egiaztatu dugu.
+
+<!-- EGITEKO: argazkiak (https://intranet.core.eus, apache2ctl -S, curl -I). -->
+
+### 4.5 Jitsi Meet
+
+Jitsi Meet 1. erronkan instalatu genuen (nginx + HTTPS). Xehetasunak 1. erronkako SZI dokumentazioan.
+
+### 4.6 Suebakia
+
+| Nondik | Nora | Portuak | Zergatik |
+|---|---|---|---|
+| Intraneta (OPT2) | Edozein | TCP 80, 443 | Langileek web zerbitzuak erabiltzeko |
+| VPN (10.20.0.0/24) | Infraestruktura (LAN) | TCP 80, 443 | Etxetik GLPI, intraneta eta Jitsi |
+| VPN (10.20.0.0/24) | DMZ (OPT1) | TCP 80, 443 | Etxetik WordPress |
+
+## 5. Fitxategi-transferentzia: SFTP
+
+### 5.1 Zerbitzua
+
+Langileek fitxategiak modu seguruan igo eta jaisteko SFTP zerbitzari bat jarri dugu, OpenSSH-rekin, US-SFTP zerbitzarian (Ubuntu Server 24.04, 192.168.10.4).
+
+SFTP aukeratu dugu, FTP beharrean, SSH gainean doalako: pasahitzak eta fitxategiak zifratuta bidaltzen dira (FTPk testu arruntean bidaltzen ditu), eta portu bakarra behar du (TCP 22). Ez dago zerbitzu gehigarririk instalatu beharrik: OpenSSH-ren barneko `internal-sftp` erabiltzen da.
+
+### 5.2 Konfigurazioa
+
+`sftpusers` taldeko erabiltzaileak euren karpetan itxita daude (chroot) eta SFTP bakarrik erabil dezakete, ez kontsola:
+
+```
+Subsystem   sftp    internal-sftp
+
+Match Group sftpusers
+    ChrootDirectory /sftp/%u
+    ForceCommand internal-sftp
+    PasswordAuthentication yes
+    AllowTcpForwarding no
+    X11Forwarding no
+```
+
+- **internal-sftp**: OpenSSH-ren barneko SFTPa; ez du chroot barruan programarik behar.
+- **ChrootDirectory /sftp/%u**: erabiltzaile bakoitzak bere karpeta ikusten du sistemaren erro gisa, eta ezin du beste inoren karpetarik ikusi.
+- **ForceCommand internal-sftp**: SSH bidez sartzen saiatzen bada ere, ez du kontsolarik lortzen.
+- **AllowTcpForwarding eta X11Forwarding no**: zerbitzaria beste sareetara iristeko tunel gisa ez erabiltzeko.
+
+![US-SFTP: sshd_config fitxategiko Match Group sftpusers blokea](Irudiak/szi2-01-sftp-sshd-config.png)
+
+Karpeten egitura:
+
+| Karpeta | Jabea | Baimenak | Zergatik |
+|---|---|---|---|
+| `/sftp` | root | 755 | OpenSSH-k chroot-eko bide osoa root-ena izatea eskatzen du |
+| `/sftp/<erabiltzailea>` | root | 755 | Bera da chroot-a; erabiltzaileak ezin du bertan idatzi |
+| `/sftp/<erabiltzailea>/fitxategiak` | erabiltzailea | 750 | Erabiltzaileak hemen igotzen ditu fitxategiak |
+
+Ubuntu 24.04-n SSH socket bidez abiarazten da (`ssh.socket`), eta konfigurazioa aldatu ondoren zerbitzuak ez zuen aldaketa hartzen: erabiltzaileak "Received message too long" errorea jasotzen zuen, ForceCommand aplikatzen ez zelako eta saioak testua idazten zuelako. `ssh.socket` desgaitu eta `ssh` zerbitzua bakarrik utzi dugu.
+
+### 5.3 Erabiltzaileak eta taldeak
+
+<!-- EGITEKO: erabiltzaile eta talde guztiak sortu eta taula bete (sail bakoitzeko taldea, erabiltzaileak, baimenak). Oraingoz langile1 bakarrik dago, sftpusers taldean. -->
+
+| Erabiltzailea | Taldeak | Karpeta | Baimenak |
+|---|---|---|---|
+| langile1 | sftpusers | `/sftp/langile1/fitxategiak` | Irakurri eta idatzi (berea bakarrik) |
+
+Erabiltzaileek ez dute kontsolarik (`/usr/sbin/nologin`), eta haien etxeko karpeta `/` da chroot barruan.
+
+### 5.4 Sarbidea
+
+Zerbitzarira sare hauetatik bakarrik sar daiteke, bai zerbitzariko suebakian (`ufw`) bai pfSense-n:
+
+| Sarea | Zergatik |
+|---|---|
+| 192.168.10.0/24 (Infraestruktura) | Administrazioa |
+| 192.168.40.0/24 (Intraneta) | Langileen ekipoak |
+| 10.20.0.0/24 (OpenVPN) | Etxetik lan egiten duten langileak |
+
+Langileek komando bidez (`sftp`) edo programa grafiko batekin (WinSCP, FileZilla) konekta daitezke, `sftp.core.eus` izenarekin eta 22 portuarekin.
+
+### 5.5 Probak
+
+<!-- EGITEKO: argazkiak (sftp edo WinSCP konektatuta, pwd = /, put fitxategiak karpetan, ssh ukatuta). -->
+
+| Proba | Emaitza |
+|---|---|
+| `sftp langile1@192.168.10.4` VPN bidez | Ondo: saioa hasi da |
+| `pwd` | <!-- EGITEKO: `/` --> |
+| `fitxategiak` karpetara fitxategi bat igotzea | <!-- EGITEKO --> |
+| `ssh langile1@192.168.10.4` | <!-- EGITEKO: kontsolarik gabe (ForceCommand) --> |
