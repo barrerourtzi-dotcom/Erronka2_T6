@@ -2,11 +2,9 @@
 
 Core-k bi datu-base ditu. Intranetarena MariaDB-ko `core_intranet` da (4 taula, 3 bista, 7 auditoria-trigger eta CRUD prozedurak), `192.168.10.7:3306`-n. Bestea MongoDB-ko `Core` da, 105. MVan (`localhost:27017`), sentsoreen datuekin. Biak 105. MVtik kudeatzen dira: MariaDB DBeaver-ekin eta MongoDB MongoDB Compass-ekin.
 
-| MV | Izena | SE | CPU / RAM | Diskoa | Sarea (bridge) | Egoera (2026-12-11) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 105 | Databasea | Windows 11 | 4 vCPU / 4 GB | 96 GB (IDE) | vmbr1 (e1000) | Piztuta, \~7 egun |
-
-Makina Proxmox-eko **pve1** nodoan dago (*core-cluster*, 192.168.71.185). Ez du QEMU Guest Agent-ik, beraz Proxmox-ek ez du bere IPa erakusten.
+| MV | Izena | SE | CPU / RAM | Diskoa | Sarea (bridge) |
+| --- | --- | --- | --- | --- | --- |
+| 105 | Databasea | Windows 11 | 4 vCPU / 4 GB | 96 GB (IDE) | vmbr1 (e1000) |
 
 ![Proxmox: pve1 nodoko makinen zerrenda, 105 (Databasea) barne](Irudiak/db-01-proxmox-pve1.jpg)
 
