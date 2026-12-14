@@ -1,8 +1,8 @@
 # GitHub Pages konfigurazioa
-title: "1. Erronka: T6 taldea"
+title: "2. Erronka: T6 taldea"
 description: "Core enpresaren azpiegituraren dokumentazioa"
 lang: eu
-baseurl: "/Erronka1_T6"
+baseurl: "/Erronka2_T6"
 
 markdown: kramdown
 kramdown:
