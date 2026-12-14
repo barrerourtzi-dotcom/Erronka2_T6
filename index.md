@@ -1,9 +1,9 @@
 ---
-title: 1. Erronka
+title: 2. Erronka
 ---
 
 <div class="hero">
-  <h1>1. Erronka: T6 taldea</h1>
+  <h1>2. Erronka: T6 taldea</h1>
   <p>Core enpresarentzako informatika-azpiegitura diseinatu eta muntatu dugu: Windows Server domeinua, sareko zerbitzuak, Proxmox birtualizazioa, GLPI, datu-baseak eta azpiegitura osoaren aurrekostua.</p>
   <div class="tags">
     <span>core.lan</span>
