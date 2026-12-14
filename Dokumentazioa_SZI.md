@@ -11,10 +11,10 @@ T6 taldea. Core enpresa (core.lan / core.eus).
 | Web: intraneta | Intranet-host (Ubuntu) | 192.168.10.7 | Infraestruktura | intranet.core.eus |
 | Web: WordPress | US-Wordpress (Ubuntu) | 192.168.20.10 | DMZ | www.core.eus |
 | Bideokonferentzia: Jitsi Meet | US-Jitsi (Ubuntu) | 192.168.10.2 | Infraestruktura | jitsi.core.eus |
-| Fitxategi-transferentzia: SFTP | US-SFTP (Ubuntu 24.04) | 192.168.10.4 | Infraestruktura | sftp.core.eus |
+| Fitxategi-transferentzia: SFTP | US-SFTP (Ubuntu 24.04) | 192.168.20.9 | DMZ | sftp.core.eus |
 | Biltegiratzea: NAS | OpenMediaVault (fisikoa) | 192.168.71.188 | Klaseko sarea | nas.core.eus |
 
-Barneko zerbitzariak Infraestruktura sarean daude (192.168.10.0/24), eta Internetera ateratzen den WordPress DMZn (192.168.20.0/24), barneko saretik bereizita. Langileen ekipoak Intranetan daude (192.168.40.0/24), eta etxetik VPN bidez sartzen dira (10.20.0.0/24). Sare arteko trafikoa pfSense suebakiak kontrolatzen du.
+Barneko zerbitzariak Infraestruktura sarean daude (192.168.10.0/24), eta kanpotik erabil daitezkeen WordPress eta SFTP DMZn (192.168.20.0/24), barneko saretik bereizita. Langileen ekipoak Intranetan daude (192.168.40.0/24), eta etxetik VPN bidez sartzen dira (10.20.0.0/24). Sare arteko trafikoa pfSense suebakiak kontrolatzen du.
 
 ## 2. DNS
 
@@ -30,7 +30,7 @@ DNS zerbitzaria WS_T6 da, eta zona guztiak Active Directoryn integratuta daude: 
 | `10.168.192.in-addr.arpa` | Alderantzizkoa | Infraestruktura sareko IPetatik izena lortzeko |
 | `20.168.192.in-addr.arpa` | Alderantzizkoa | DMZko IPetatik izena lortzeko |
 
-`core.lan` barneko izena da eta ez da Interneten ateratzen. `core.eus` enpresaren izen publikoa da: barnean DNS zerbitzari honek ebazten du, barneko IPekin, eta horrela langileek izen bera erabiltzen dute bulegoan zein etxetik (VPNak WS_T6 erabiltzen du DNS gisa). Interneterako DNS publikoan WordPress (`www.core.eus`) bakarrik argitaratu beharko litzateke, DMZn dagoen zerbitzu bakarra delako.
+`core.lan` barneko izena da eta ez da Interneten ateratzen. `core.eus` enpresaren izen publikoa da: barnean DNS zerbitzari honek ebazten du, barneko IPekin, eta horrela langileek izen bera erabiltzen dute bulegoan zein etxetik (VPNak WS_T6 erabiltzen du DNS gisa). Interneterako DNS publikoan DMZko zerbitzuak bakarrik argitaratu beharko lirateke (`www.core.eus` eta `sftp.core.eus`), kanpotik sar daitezkeen bakarrak direlako.
 
 ![Zona zuzenak](Irudiak/szi2-02-dns-zona-zuzenak.png)
 
@@ -48,7 +48,7 @@ DNS zerbitzaria WS_T6 da, eta zona guztiak Active Directoryn integratuta daude: 
 | jitsi.core.eus | A | 192.168.10.2 | Jitsi Meet |
 | www.core.eus | A | 192.168.20.10 | WordPress |
 | nas.core.eus | A | 192.168.71.188 | NAS (OpenMediaVault) |
-| sftp.core.eus | A | 192.168.20.9 | SFTP <!-- EGITEKO: SFTP zerbitzaria 192.168.10.4 da; erregistroa eta PTRa zuzendu eta argazkiak berriro atera --> |
+| sftp.core.eus | A | 192.168.20.9 | SFTP |
 
 ![core.eus zonaren erregistroak](Irudiak/szi2-03-dns-core-eus.png)
 
@@ -143,7 +143,9 @@ Jitsi Meet 1. erronkan instalatu genuen (nginx + HTTPS). Xehetasunak 1. erronkak
 
 ### 5.1 Zerbitzua
 
-Langileek fitxategiak modu seguruan igo eta jaisteko SFTP zerbitzari bat jarri dugu, OpenSSH-rekin, US-SFTP zerbitzarian (Ubuntu Server 24.04, 192.168.10.4).
+Langileek fitxategiak modu seguruan igo eta jaisteko SFTP zerbitzari bat jarri dugu, OpenSSH-rekin, US-SFTP zerbitzarian (Ubuntu Server 24.04, 192.168.20.9).
+
+Zerbitzaria DMZn dago, ez Infraestruktura sarean. SFTPa kanpotik ere erabil daitekeen zerbitzua da (langileak, bezeroak edo hornitzaileak), eta barneko saretik bereizita egotea komeni da: zerbitzari horri eraso bat eginez gero, erasotzaileak ez du barneko zerbitzarietara zuzeneko sarbiderik izan behar. Hasieran Infraestruktura sarean (192.168.10.4) instalatu genuen, eta gero DMZra eraman genuen.
 
 SFTP aukeratu dugu, FTP beharrean, SSH gainean doalako: pasahitzak eta fitxategiak zifratuta bidaltzen dira (FTPk testu arruntean bidaltzen ditu), eta portu bakarra behar du (TCP 22). Ez dago zerbitzu gehigarririk instalatu beharrik: OpenSSH-ren barneko `internal-sftp` erabiltzen da.
 
@@ -191,7 +193,7 @@ Erabiltzaileek ez dute kontsolarik (`/usr/sbin/nologin`), eta haien etxeko karpe
 
 ### 5.4 Sarbidea
 
-Zerbitzarira sare hauetatik bakarrik sar daiteke, bai zerbitzariko suebakian (`ufw`) bai pfSense-n:
+Zerbitzarira TCP 22 portutik sare hauetatik sar daiteke, bai zerbitzariko suebakian (`ufw`) bai pfSense-n (DMZko zerbitzarirako arauak):
 
 | Sarea | Zergatik |
 |---|---|
@@ -203,11 +205,11 @@ Langileek komando bidez (`sftp`) edo programa grafiko batekin (WinSCP, FileZilla
 
 ### 5.5 Probak
 
-<!-- EGITEKO: argazkiak (sftp edo WinSCP konektatuta, pwd = /, put fitxategiak karpetan, ssh ukatuta). -->
+<!-- EGITEKO: argazkiak (sftp edo WinSCP konektatuta, pwd = /, put fitxategiak karpetan, ssh ukatuta). DMZra eraman ondoren ufw eta pfSense arauak egiaztatu. -->
 
 | Proba | Emaitza |
 |---|---|
-| `sftp langile1@192.168.10.4` VPN bidez | Ondo: saioa hasi da |
+| `sftp langile1@sftp.core.eus` VPN bidez | Ondo: saioa hasi da |
 | `pwd` | <!-- EGITEKO: `/` --> |
 | `fitxategiak` karpetara fitxategi bat igotzea | <!-- EGITEKO --> |
-| `ssh langile1@192.168.10.4` | <!-- EGITEKO: kontsolarik gabe (ForceCommand) --> |
+| `ssh langile1@sftp.core.eus` | <!-- EGITEKO: kontsolarik gabe (ForceCommand) --> |
