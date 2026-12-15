@@ -47,8 +47,6 @@ Nabigatzaileak datuak POST bidez bidaltzen ditu `param` parametroan (JSON). PHPk
 ![Intranetaren saio-hasiera orria bezerotik](Irudiak/wae2-03-intranet-login.png)
 
 
-Oharra: noVNC kontsolaren teklatua ez dator bat Windows-ekoarekin (gaztelania). `:` eta `/` aldatzen ditu, eta karaktereak galtzen ditu azkar idaztean.
-
 ### Datu-basearekiko konexioa
 
 `Intranet_final`-eko PHP fitxategiek XAMPPeko konfigurazioa dute oraindik:
