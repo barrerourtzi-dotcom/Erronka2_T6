@@ -11,8 +11,6 @@ Lotutako beste zerbitzu batzuk: GLPI (100. MV) `192.168.10.3`-n, intranetatik es
 
 ![Proxmox: pve1 nodoko makinen zerrenda](Irudiak/wae2-01-proxmox-pve1.jpg)
 
-*Proxmox-eko pve1 nodoa: makinen zerrenda (2026-12-09).*
-
 ## Intraneta (111. MV, 192.168.10.7)
 
 Intraneta HTML + JavaScript + PHP (PDO) aplikazio bat da, `http://192.168.10.7`-n argitaratua. Saioa hasteko, iruzkinak argitaratzeko eta kudeaketa paneletik ezabatzeko balio du. Datuetarako sarbide guztia biltegiratutako prozeduren bidez egiten da.
@@ -45,11 +43,9 @@ Nabigatzaileak datuak POST bidez bidaltzen ditu `param` parametroan (JSON). PHPk
 
 ![W11Bez2 bezeroaren kontsola Proxmox-en](Irudiak/wae2-02-w11bez2-kontsola.jpg)
 
-*109. MVaren (W11Bez2) kontsola Proxmox-en.*
 
 ![Intranetaren saio-hasiera orria bezerotik](Irudiak/wae2-03-intranet-login.png)
 
-*"Core - Intraneta" saio-hasiera orria, W11Bez2-ko Edge-tik `192.168.10.7` irekita.*
 
 Oharra: noVNC kontsolaren teklatua ez dator bat Windows-ekoarekin (gaztelania). `:` eta `/` aldatzen ditu, eta karaktereak galtzen ditu azkar idaztean.
 
