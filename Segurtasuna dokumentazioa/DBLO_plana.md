@@ -14,6 +14,8 @@ Bi kokapenen arteko komunikazioa VPN site-to-site konexioaren bidez egiten da. S
 
 Datu pertsonalen babesaren ardura enpresaren zuzendaritzari dagokio, IT sailaren laguntzarekin. Sail bakoitzak bere lanerako beharrezkoak diren datuak soilik eskuratu ahal izango ditu.
 
+![sare eskema](../Irudiak/seg1_sare_eskema.png)
+
 **2\. Aplikatu beharreko legeak eta araudiak**
 ----------------------------------------------
 
