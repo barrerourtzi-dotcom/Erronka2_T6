@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intranet - Hasiera</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="core.css">
+</head>
+<body class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <span id="userInfo" class="fw-bold"></span>
+        <div>
+            <a href="http://192.168.10.3/" target="_blank" class="btn btn-info btn-sm me-2">GLPI Ticketing</a>
+            <button id="btnKudeaketa" type="button" class="btn btn-warning btn-sm me-2">Kudeaketa panela</button>
+            <button id="btnLogout" type="button" class="btn btn-secondary btn-sm">Irten</button>
+        </div>
+    </div>
+
+    <!-- Formulario para insertar comentarios (disponible para todos los usuarios) -->
+    <div id="formInsertContainer" class="card p-3 mb-4">
+        <h5>Iruzkin berria gehitu</h5>
+        <input type="text" id="inIzenburua" class="form-control mb-2" placeholder="Izenburua">
+        <textarea id="inMezua" class="form-control mb-2" placeholder="Mezua"></textarea>
+        <button id="btnInsert" type="button" class="btn btn-primary">Bidali</button>
+    </div>
+
+    <!-- Panel Kudeaketa para borrar comentarios (oculto hasta pulsar el botón) -->
+    <div id="panelKudeaketa" class="card border-danger p-3 mb-4" style="display: none;">
+        <h5 class="text-danger">Kudeaketa Panela - Iruzkinak ezabatu</h5>
+        <div id="kudeaketaList"></div>
+    </div>
+
+    <!-- Lista general de comentarios -->
+    <div id="idContainerGet"></div>
+
+    <!-- Solo app.js con fetch() nativo (sin jQuery) -->
+    <script src="js/app.js"></script>
+</body>
+</html>
