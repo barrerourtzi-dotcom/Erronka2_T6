@@ -72,7 +72,7 @@ WANeko trafikoa aztertzea interesgarria da Internetetik enpresako zerbitzuetara 
 
 Bestalde, barne-sareetan Suricata ezartzea ere garrantzitsua da. Izan ere, mehatxu guztiak ez dira Internetetik zuzenean sartzen. Erabiltzaileak phishing-mezuen bidez engainatuta, PDF edo bestelako fitxategi maltzurrak exekuta ditzaten engainatu ditzakete hackerrek, eta horren ondorioz malwarea sarean zabaltzen has daiteke. Suricatak malware horrek sortutako sare-komunikazio susmagarriak, beste ekipo batzuk bilatzeko eskaneo-sahiakerak, mugimendu lateralak eta kanpoko Command and Control (C2) zerbitzariekiko komunikazioak detektatzen lagunduko du.
 
-![sare eskema](Irudiak/seg2_suricata.png)
+![sare eskema](../Irudiak/seg2_suricata.png)
 
 Arau hauekin konfiguratu dugu:
 
@@ -108,7 +108,7 @@ Software hau kode irekikoa da eta etengabe ikuskatzen da, horrek segurtasun-mail
 
 Azkenik, sareko diseinuari dagokionez, OpenVPN oso malgua da eta sistema eragile guztietan funtzionatzen du. Enpresako suebakian (firewall) erraz integra daiteke eta TCP/UDP portuen bidez lan egiten duenez, langileak edozein etxeko konexiotatik arazo teknikorik gabe lan egitea ahalbidetzen du, sarbide-kontrol egokia mantenduz.
 
-![sare eskema](Irudiak/seg3_openVPN.png)
+![sare eskema](../Irudiak/seg3_openVPN.png)
 
 Langileak enpresara konektatu ahal izateko, bertako Active Direcoryko erabiltzaileak erabiliz sartu ahal izateko konfiguratu dugu.
 
@@ -120,4 +120,4 @@ IPsec sare-geruzan (3. geruzan) lan egiten duen protokoloa denez, bi enpresetako
 
 Segurtasunari dagokionez, ESP (*Encapsulating Security Payload*) eta AH (*Authentication Header*) protokoloen bidez, pakete guztien zifratzea, autentifikazioa eta osotasuna ziurtatzen ditu. Gainera, hardware mailako azelerazioa onartzen duenez, errendimendu oso altua eta latentzia baxua eskaintzen ditu, enpresa arteko datu-trafiko jarraitua eta bolumen handikoa kudeatzeko aukera ezin hobea izanik.
 
-![sare eskema](Irudiak/seg4_IPsec.png)
+![sare eskema](../Irudiak/seg4_IPsec.png)
