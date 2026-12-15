@@ -31,7 +31,51 @@ ws() {
   python3 -c 'import winrm' 2>/dev/null || { echo ">> python3-winrm instalatzen..."; apt-get install -y -qq python3-winrm >/dev/null; }
   timeout 3 bash -c '</dev/tcp/192.168.10.1/5985' 2>/dev/null || { echo "WS_T6: 5985 portua (WinRM) itxita"; return 1; }
   python3 - <<'PY'
-import getpass, winrm
+import getpass, hashlib, struct, sys
+
+# OpenSSL 3-k MD4 desgaituta du, eta NTLM-k behar du: Python hutsezko MD4 bat (prozesu honetarako bakarrik)
+def _md4(data):
+    rol = lambda x, n: ((x << n) | (x >> (32 - n))) & 0xffffffff
+    m = bytearray(data) + b'\x80'
+    m += b'\x00' * ((56 - len(m) % 64) % 64)
+    m += struct.pack('<Q', (len(data) * 8) & 0xffffffffffffffff)
+    h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476]
+    for o in range(0, len(m), 64):
+        X = struct.unpack('<16I', bytes(m[o:o + 64]))
+        a, b, c, d = h
+        for i in range(16):
+            t = (a + ((b & c) | (~b & d)) + X[i]) & 0xffffffff
+            a, b, c, d = d, rol(t, (3, 7, 11, 19)[i % 4]), b, c
+        for i in range(16):
+            t = (a + ((b & c) | (b & d) | (c & d)) + X[(i % 4) * 4 + i // 4] + 0x5a827999) & 0xffffffff
+            a, b, c, d = d, rol(t, (3, 5, 9, 13)[i % 4]), b, c
+        for i in range(16):
+            k = (0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15)[i]
+            t = (a + (b ^ c ^ d) + X[k] + 0x6ed9eba1) & 0xffffffff
+            a, b, c, d = d, rol(t, (3, 9, 11, 15)[i % 4]), b, c
+        h = [(x + y) & 0xffffffff for x, y in zip(h, (a, b, c, d))]
+    return struct.pack('<4I', *h)
+
+if _md4(b'').hex() != '31d6cfe0d16ae931b73c59d7e0c089c0' or _md4(b'abc').hex() != 'a448017aaf21d8525fc10ae87aa6729d':
+    sys.exit('MD4 inplementazioak huts egin du')
+
+class _M4:
+    def __init__(self, d=b''): self.d = bytes(d)
+    def update(self, d): self.d += bytes(d)
+    def digest(self): return _md4(self.d)
+    def hexdigest(self): return self.digest().hex()
+
+_jatorrizkoa = hashlib.new
+def _new(name, data=b'', **kw):
+    if name.lower() == 'md4':
+        try:
+            return _jatorrizkoa(name, data, **kw)
+        except ValueError:
+            return _M4(data)
+    return _jatorrizkoa(name, data, **kw)
+hashlib.new = _new
+
+import winrm
 
 DNS = r'''
 $fqdn = ([System.Net.Dns]::GetHostByName($env:COMPUTERNAME)).HostName
