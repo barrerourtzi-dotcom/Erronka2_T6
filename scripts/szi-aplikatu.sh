@@ -47,6 +47,11 @@ if(-not (Get-DnsServerResourceRecord -ZoneName core.lan -Name nas -RRType A -EA 
   Add-DnsServerResourceRecordA -ZoneName core.lan -Name nas -IPv4Address 192.168.10.8; 'A gehituta: nas.core.lan -> 192.168.10.8'
 } else { 'A badago: nas.core.lan' }
 Ptr '10.168.192.in-addr.arpa' '8' 'nas.core.lan.'
+$a = @(Get-DnsServerResourceRecord -ZoneName core.eus -Name nas -RRType A -EA SilentlyContinue)[0]
+if($a -and "$($a.RecordData.IPv4Address)" -ne '192.168.10.8'){
+  $b = $a.Clone(); $b.RecordData.IPv4Address = [System.Net.IPAddress]'192.168.10.8'
+  Set-DnsServerResourceRecord -ZoneName core.eus -OldInputObject $a -NewInputObject $b; 'A eguneratuta: nas.core.eus -> 192.168.10.8'
+} elseif($a) { 'A zuzena: nas.core.eus -> 192.168.10.8' }
 foreach($z in 'core.lan','10.168.192.in-addr.arpa','20.168.192.in-addr.arpa','40.168.192.in-addr.arpa'){
   if(Get-DnsServerZone -Name $z -EA SilentlyContinue){ Set-DnsServerPrimaryZone -Name $z -DynamicUpdate Secure -EA SilentlyContinue } }
 Set-DnsServerScavenging -ScavengingState $true -ScavengingInterval 7.00:00:00 -RefreshInterval 7.00:00:00 -NoRefreshInterval 7.00:00:00 -ApplyOnAllZones
@@ -59,6 +64,7 @@ Get-DnsServerResourceRecord -ZoneName 10.168.192.in-addr.arpa -RRType Ptr | % { 
 '192.168.10.1 -> ' + (Resolve-DnsName 192.168.10.1 -Server 127.0.0.1 -EA SilentlyContinue).NameHost
 '192.168.10.8 -> ' + (Resolve-DnsName 192.168.10.8 -Server 127.0.0.1 -EA SilentlyContinue).NameHost
 'nas.core.lan -> ' + (Resolve-DnsName nas.core.lan -Server 127.0.0.1 -EA SilentlyContinue).IPAddress
+'nas.core.eus -> ' + (Resolve-DnsName nas.core.eus -Server 127.0.0.1 -EA SilentlyContinue).IPAddress
 '''
 
 DHCP = r'''
