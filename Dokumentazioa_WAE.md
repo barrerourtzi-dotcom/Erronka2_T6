@@ -93,8 +93,6 @@ Azken aldaketa: testu argiko konparazioa kendu da, eta hash-a bakarrik onartzen 
 if ($datuak && password_verify($param->password, $datuak['pasahitza_hash'])) {
 ```
 
-Fitxategi berria (`PHP/login/index.php`) 192.168.10.7-ra igo behar da.
-
 #### Beste saio-hasiera sistema bat: LDAP
 
 Datu-baseko erabiltzaile eta pasahitzaz gain, beste saio-hasiera sistema bat aztertu eta probatu dugu: **LDAP**, domeinuko Active Directory-aren aurka (`core.lan`, WS-T6, 192.168.10.1). Sistema honetan erabiltzaileak ez du kontu berezirik behar: bere domeinuko erabiltzailea eta pasahitza erabiltzen ditu, eta pasahitza Active Directoryk egiaztatzen du, ez aplikazioak.
