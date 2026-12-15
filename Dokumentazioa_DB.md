@@ -11,11 +11,11 @@ Core-k bi datu-base ditu. Intranetarena MariaDB-ko `core_intranet` da (4 taula, 
 
 ## Egindako urratsak
 
-1. **Eskema eta taulak sortu.** XAMPP-en diseinatu zen (phpMyAdmin 5.2.1, MariaDB 10.4.32) eta 2026-11-26an `core_intranet.sql` gisa esportatu zen. Taulek InnoDB eta `utf8mb4_unicode_ci` erabiltzen dituzte.
+1. **Eskema eta taulak sortu.** XAMPP-en diseinatu zen (phpMyAdmin 5.2.1, MariaDB 10.4.32) eta `core_intranet.sql` gisa esportatu zen. Taulek InnoDB eta `utf8mb4_unicode_ci` erabiltzen dituzte.
 2. **Hasierako prozedurak eta triggerrak.** `sp_login`, `sp_get_iruzkinak`, `sp_insert_iruzkina`, `sp_delete_iruzkina`, eta `tr_iruzkinak_insert` eta `tr_iruzkinak_delete` triggerrak.
 3. **Sinplifikatu** (`05_core_sinplifikatu.sql`). Behar ez ziren 4 bista eta 3 prozedura ezabatu ziren, haien baimenekin batera.
 4. **Bistak, CRUD eta triggerrak** (`core_final.sql`, hainbat aldiz exekuta daiteke). Taula bakoitzeko bista bat, historikoaren triggerrak, `rolak` eta `erabiltzaileak` taulen CRUD osoa eta `sp_update_iruzkina` sortu ziren `core_intranet`-en (192.168.10.7).
-5. **Funtzioak, rolak eta pasahitzak** (2026-12-14). 3 funtzio, funtzioak erabiltzen dituzten bista bat eta 2 prozedura, 3 rol eta 3 erabiltzaile sortu ziren, eta pasahitzak bcrypt-ekin zifratu ziren.
+5. **Funtzioak, rolak eta pasahitzak** 3 funtzio, funtzioak erabiltzen dituzten bista bat eta 2 prozedura, 3 rol eta 3 erabiltzaile sortu ziren, eta pasahitzak bcrypt-ekin zifratu ziren.
 
 ## Taulak
 
@@ -188,7 +188,7 @@ Datu-basea beste makina batetik erabiltzen da: 105. MVko DBeaver-ek 192.168.10.7
 
 ## MongoDB
 
-MongoDB 105. MVan dago (`localhost:27017`). `Core` datu-baseak `Sentsoreak` bilduma du, 26 dokumenturekin (2026-12-11). Dokumentu bakoitza *arduino-mega-puerta* gailuaren irakurketa bat da: `dispositivo`, `temperatura_c`, `humedad_pct`, `fecha` eta `simulado` eremuak ditu.
+MongoDB 105. MVan dago (`localhost:27017`). `Core` datu-baseak `Sentsoreak` bilduma du, 26 dokumenturekin . Dokumentu bakoitza *arduino-mega-puerta* gailuaren irakurketa bat da: `dispositivo`, `temperatura_c`, `humedad_pct`, `fecha` eta `simulado` eremuak ditu.
 
 ![MongoDB Compass: Core.Sentsoreak bilduma](Irudiak/db-08-mongodb-sentsoreak.png)
 
