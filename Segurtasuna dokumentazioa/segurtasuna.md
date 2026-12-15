@@ -12,25 +12,25 @@ Sare-segmentazio egokia bermatzeko, hiru vlan konfiguratu dira 1.enpresaren kasu
 
 -   **DMZ (192.168.20.0/24):** Kanpotik atzigarriak izan behar duten zerbitzu publikoak isolatzeko eremu desmilitarizatua. Suebakiaren interfazeak .20.254 IPa du. Bertan kokatzen dira:
 
--   **WordPress:** 192.168.20.2
+    -   **WordPress:** 192.168.20.2
 
--   **SFTP zerbitzaria:** 192.168.20.3
+    -   **SFTP zerbitzaria:** 192.168.20.3
 
--   Enpresako zerbitzu bat imititatzen duen **HoneyPot**-a: 192.168.20.30
+    -   Enpresako zerbitzu bat imititatzen duen **HoneyPot**-a: 192.168.20.30
 
 -   **INFRAESTRUKTURA (192.168.10.0/24):** Barne-zerbitzu kritikoak biltzen dituen sarea. Suebakiaren atebidea .10.254 da. Bertako zerbitzariak:
 
--   **WS_T6 (Windows Server):** 192.168.10.1
+    -   **WS_T6 (Windows Server):** 192.168.10.1
 
--   **Jitsi:** 192.168.10.3
+    -   **Jitsi:** 192.168.10.3
 
--   **Intranet:** 192.168.10.4
+    -   **Intranet:** 192.168.10.4
 
--   **GLPI:** 192.168.10.5
+    -   **GLPI:** 192.168.10.5
 
--   **CUPS (Inprimaketa-zerbitzaria):** 192.168.10.6
+    -   **CUPS (Inprimaketa-zerbitzaria):** 192.168.10.6
 
--   **TrueNAS:** 192.168.10.7
+    -   **TrueNAS:** 192.168.10.7
 
 -   **LAN (192.168.40.0/24):** Erabiltzaileen ekipo bezeroak (Windows 11) eta sareko inprimagailua (192.168.40.x) hartzen dituen sarea. Atebidea .40.254 da.
 
