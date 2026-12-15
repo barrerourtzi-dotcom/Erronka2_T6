@@ -12,7 +12,7 @@ T6 taldea. Core enpresa (core.lan / core.eus).
 | Web: WordPress | US-Wordpress (Ubuntu) | 192.168.20.10 | DMZ | www.core.eus |
 | Bideokonferentzia: Jitsi Meet | US-Jitsi (Ubuntu) | 192.168.10.2 | Infraestruktura | jitsi.core.eus |
 | Fitxategi-transferentzia: SFTP | US-SFTP (Ubuntu 24.04) | 192.168.20.9 | DMZ | sftp.core.eus |
-| Biltegiratzea: NAS | OpenMediaVault (fisikoa) | 192.168.71.188 | Klaseko sarea | nas.core.eus |
+| Biltegiratzea: NAS | OpenMediaVault (fisikoa) | 192.168.10.8 | Infraestruktura (LAN) | nas.core.lan, nas.core.eus |
 
 Barneko zerbitzariak Infraestruktura sarean daude (192.168.10.0/24), eta kanpotik erabil daitezkeen WordPress eta SFTP DMZn (192.168.20.0/24), barneko saretik bereizita. Langileen ekipoak Intranetan daude (192.168.40.0/24), eta etxetik VPN bidez sartzen dira (10.20.0.0/24). Sare arteko trafikoa pfSense suebakiak kontrolatzen du.
 
@@ -127,11 +127,41 @@ Proba: `http://www.core.eus` irekitzean nabigatzaileak `https://www.core.eus`-ra
 
 ![https://intranet.core.eus: intranetaren saio-hasiera](Irudiak/szi2-16-https-intranet.jpg)
 
-### 4.5 Jitsi Meet
+### 4.5 Segurtasuna eta optimizazioa
+
+Hiru Apache zerbitzarietan (GLPI, intraneta eta WordPress) konfigurazio berbera aplikatu dugu, `/etc/apache2/conf-available/segurtasuna.conf` fitxategian (`a2enconf segurtasuna`), ostalari birtual guztiei eragiten diena:
+
+| Ezarpena | Zertarako |
+|---|---|
+| `ServerTokens Prod` eta `ServerSignature Off` | Apache-k ez du bere bertsioa erakusten (`Server: Apache` bakarrik), erasotzaileek ahultasun ezagunak bilatzeko informazio gutxiago izan dezaten |
+| `TraceEnable Off` | TRACE metodoa desgaitzen du (*Cross-Site Tracing* erasoak) |
+| `SSLProtocol -all +TLSv1.2 +TLSv1.3` | TLS 1.2 eta 1.3 bakarrik onartzen dira; SSLv3, TLS 1.0 eta 1.1 zaharrak eta ahulak dira |
+| `SSLHonorCipherOrder on` | Zerbitzariak aukeratzen du zifratze-algoritmoa, sendoenak lehenetsiz |
+| `X-Content-Type-Options: nosniff` | Nabigatzaileak ez du fitxategi-mota asmatzen (MIME *sniffing*) |
+| `X-Frame-Options: SAMEORIGIN` | Orriak ezin dira beste webgune baten barruan txertatu (*clickjacking*) |
+| `Referrer-Policy: strict-origin-when-cross-origin` | Beste guneetara joatean ez da URL osoa bidaltzen |
+
+`headers` modulua gaitu dugu (`a2enmod headers`). Aldaketak script batekin aplikatu ditugu ([`szi-aplikatu.sh`](scripts/szi-aplikatu.sh), `web` modua): `/etc/apache2` karpetaren babeskopia egiten du, `apache2ctl configtest` bidez konfigurazioa egiaztatzen du eta, zuzena bada bakarrik, Apache birkargatzen du; bestela babeskopia berrezartzen du.
+
+HSTS (`Strict-Transport-Security`) ez dugu gaitu nahita: ziurtagiriak auto-sinatuak dira, eta nabigatzaile batek ziurtagiria fidagarritzat hartzen ez badu, HSTS-k orrira sartzea erabat eragozten du ("Jarraitu" aukerarik gabe).
+
+Probak (`curl -I` eta `openssl s_client` zerbitzari bakoitzean):
+
+| Zerbitzaria | `Server` goiburua | Segurtasun goiburuak | HTTPS | TLS 1.2 |
+|---|---|---|---|---|
+| GLPI | `Apache` (bertsiorik gabe) | Bai | 200 OK | Onartua |
+| Intraneta | `Apache` (bertsiorik gabe) | Bai | 200 OK | Onartua |
+| WordPress | `Apache` (bertsiorik gabe) | Bai | 301 (`https://www.core.eus/`) | Onartua |
+
+![Apache-ren optimizazioa: GLPI eta intraneta](Irudiak/szi2-17-apache-glpi-intranet.png)
+
+![Apache-ren optimizazioa: intraneta eta WordPress](Irudiak/szi2-18-apache-wordpress.png)
+
+### 4.6 Jitsi Meet
 
 Jitsi Meet 1. erronkan instalatu genuen (nginx + HTTPS). Xehetasunak 1. erronkako SZI dokumentazioan.
 
-### 4.6 Suebakia
+### 4.7 Suebakia
 
 | Nondik | Nora | Portuak | Zergatik |
 |---|---|---|---|

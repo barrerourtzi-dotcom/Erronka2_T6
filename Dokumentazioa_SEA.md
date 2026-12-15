@@ -160,7 +160,7 @@ Ataza eskuz exekutatu dugu probatzeko: emaitza 1 izan da (robocopy-n, fitxategia
 
 ![LANGILEAK babeskopia ataza: sortzea, exekuzioa eta loga](Irudiak/sea2-08-babeskopia-ataza.png)
 
-Babeskopia zerbitzariaren disko berean dago; horrek ezabatze akatsetatik babesten du, baina ez zerbitzariaren matxuratik. Hobekuntza gisa, helburua NASa (192.168.71.188, RAID 5) izan daiteke, NASean baimenak dituen kontu batekin exekutatuta.
+Babeskopia zerbitzariaren disko berean dago; horrek ezabatze akatsetatik babesten du, baina ez zerbitzariaren matxuratik. Hobekuntza gisa, helburua NASa (192.168.10.8, RAID 5, infraestrukturako sare berean) izan daiteke, NASean baimenak dituen kontu batekin exekutatuta.
 
 ## 8. Linux programazioak: cron
 
