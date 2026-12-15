@@ -98,9 +98,6 @@ DMZko azpisarean kokatu dugu, WordPress zerbitzariaren ondoan baina makina birtu
 Horrez gain, azpiegituraren azpisarean bigarren OpenCanary makina bat ezartzea aurreikusten da, bertako zerbitzarietara zuzendutako baimenik gabeko konexio-saiakerak eta barneko mugimendu susmagarriak hautemateko.
 
 
-**3\. HTTPS EZARTZEA**
-
-
 **4\. VPN**
 
 **4.1. Etxetik enpresara tunela**
