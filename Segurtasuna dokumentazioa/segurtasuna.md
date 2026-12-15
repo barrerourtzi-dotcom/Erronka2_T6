@@ -2,7 +2,7 @@
 
 Bi Pfsense suebaki ditugu, enpresa bakoitzean bat: 192.168.71.136 eta 192.168.71.137 helbideetan.
 
-![sare eskema](Irudiak/seg1_sare_eskema.png)
+![sare eskema](../Irudiak/seg1_sare_eskema.png)
 
 **1.1. Sare-arkitektura, Izendapena eta IP Helbideratzea**
 
