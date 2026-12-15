@@ -185,11 +185,10 @@ UpdraftPlus aukeratu dugu eguneroko kopietarako, automatikoa delako eta zati bat
 
 Lanaren planifikazioa GitHub Projects-en egin dugu, *Planifikazioa* proiektuan: <https://github.com/users/barrerourtzi-dotcom/projects/6>. Ataza bakoitza issue bat da, eta egoera hiru zutabetan jarraitzen dugu: *Hasigabe*, *Egiten* eta *Eginda*.
 
-25 ataza daude: 17 eginda, 4 egiten eta 4 hasi gabe (2026-12-15). Adibidez: Proxmox klusterra, pfSense, bi domeinuen arteko trust-a, GLPI eta LDAP sinkronizazioa, intranetaren garapena eta WordPress DMZn UpdraftPlus-ekin.
+25 ataza daude: 17 eginda, 4 egiten eta 4 hasi gabe (2026-12-9). Adibidez: Proxmox klusterra, pfSense, bi domeinuen arteko trust-a, GLPI eta LDAP sinkronizazioa, intranetaren garapena eta WordPress DMZn UpdraftPlus-ekin.
 
 ![GitHub Projects: Planifikazioa proiektuko atazak eta egoera](Irudiak/wae2-06-github-project.jpg)
 
-*Planifikazioa proiektua GitHub Projects-en (2026-12-15).*
 
 ### Intraneta GitHub-en
 
@@ -205,13 +204,10 @@ Intranetaren kodea `Erronka2_T6` biltegiko `Intranet` karpetan dago. Garapena **
 
 ![WAE adarreko commit-ak](Irudiak/wae2-07-wae-adarreko-commitak.jpg)
 
-*Intranetaren garapena `WAE` adarrean.*
 
 Dokumentazioa ere adarretan lantzen da: ikasgai bakoitzak bere adarra du (adibidez `WAE-dokumentazioa`, `DB-dokumentazioa`), eta aldaketak pull request baten bidez sartzen dira `main`-en. Biltegian taldeko kide bat baino gehiagok egiten dute lan.
 
 ![Biltegiko adarrak](Irudiak/wae2-08-adarrak.jpg)
 
-*`Erronka2_T6` biltegiko adarrak.*
 
 
-Iturriak: Proxmox-eko 110. eta 111. MVen konfigurazioa eta Deskargak karpetako `Intranet_final.zip`, `core-wordpress-tema-euskera-v2.5.zip` eta `.wpress` fitxategiak.
