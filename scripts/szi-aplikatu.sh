@@ -155,10 +155,59 @@ web() {
   done
 }
 
+INTRA_B64=$(base64 -w0 <<'EOS'
+echo ">> $(hostname)"
+echo "--- vhost-ak (apache2ctl -S)"; apache2ctl -S 2>&1 | grep -E "namevhost|port [0-9]+ " | sed "s/^ *//"
+FB=$(grep -rhiE '^\s*ServerName' /etc/apache2/sites-enabled/ | awk '{print $2}' | grep -i intranet | head -1); FB=${FB:-intranet.core.eus}
+B=/root/apache2.bak-intra-$(date +%F-%H%M%S); cp -a /etc/apache2 "$B"
+for f in $(readlink -f /etc/apache2/sites-enabled/*); do
+  grep -qiE '<virtualhost[^>]*:80>' "$f" || continue
+  echo "--- $f (aurretik, 80 portua)"; awk 'tolower($0) ~ /<virtualhost[^>]*:80>/ {p=1} p {print} tolower($0) ~ /<\/virtualhost>/ {p=0}' "$f" | grep -vE '^\s*(#|$)'
+  awk -v fb="$FB" '
+    { l=tolower($0) }
+    !in80 && l ~ /<virtualhost[^>]*:80>/ { in80=1; n=0; red=0; sn=""; open=$0; next }
+    in80 {
+      buf[++n]=$0
+      if (l ~ /^[ \t]*(redirect|rewriterule)[^#]*https:/) red=1
+      if (l ~ /^[ \t]*servername[ \t]/) sn=$2
+      if (l ~ /<\/virtualhost>/) {
+        print open
+        if (!red) { if (sn=="") sn=fb
+          print "    # SZI: HTTP -> HTTPS"
+          print "    RewriteEngine On"
+          print "    RewriteRule ^ https://" sn "%{REQUEST_URI} [R=301,L]"
+          print "aldatua" > "/tmp/szi-aldatua" }
+        for (i=1;i<=n;i++) print buf[i]
+        in80=0 }
+      next }
+    { print }' "$f" > "$f.szi" && mv "$f.szi" "$f"
+done
+if [ -f /tmp/szi-aldatua ]; then rm -f /tmp/szi-aldatua; a2enmod -q rewrite >/dev/null 2>&1; echo ">> Birbideraketa gehituta ($FB)"; else echo ">> Ez da aldaketarik egin"; fi
+if apache2ctl configtest 2>&1 | grep -q 'Syntax OK'; then
+  systemctl reload apache2 && echo "Konfigurazioa zuzena, Apache birkargatuta (babeskopia: $B)"
+else
+  echo "ERROREA konfigurazioan, aldaketak desegiten:"; apache2ctl configtest
+  rm -rf /etc/apache2 && cp -a "$B" /etc/apache2 && systemctl reload apache2
+fi
+sleep 1
+echo "--- http://localhost";   curl -sI http://localhost | grep -iE '^(HTTP|Location)'
+echo "--- http://$FB";         curl -sI -H "Host: $FB" http://localhost | grep -iE '^(HTTP|Location)'
+echo "--- https://$FB";        curl -skI -H "Host: $FB" https://localhost | grep -iE '^(HTTP|Server)'
+echo "--- TLS 1.1 (zerbitzariak ukatu behar du)"; openssl s_client -connect localhost:443 -tls1_1 -cipher 'DEFAULT@SECLEVEL=0' </dev/null 2>&1 | grep -iE 'alert|Protocol  *:|Cipher is' | head -3
+EOS
+)
+
+intra() {
+  echo "===== Intraneta (192.168.10.7) ====="
+  read -r -p "Intraneta-ko erabiltzailea [administrador]: " u </dev/tty; u=${u:-administrador}
+  ssh -t -o StrictHostKeyChecking=accept-new "$u@192.168.10.7" "echo $INTRA_B64 | base64 -d > /tmp/szi-intra.sh && sudo bash /tmp/szi-intra.sh; rm -f /tmp/szi-intra.sh" </dev/tty
+}
+
 case "$MODUA" in
-  ws)  hasi_sarea; ws ;;
-  web) hasi_sarea; web ;;
-  *)   echo "Erabilera: ... | bash -s ws   (DNS eta DHCP)   edo   ... | bash -s web   (Apache)" ;;
+  ws)    hasi_sarea; ws ;;
+  web)   hasi_sarea; web ;;
+  intra) hasi_sarea; intra ;;
+  *)   echo "Erabilera: ... | bash -s ws (DNS eta DHCP) | web (Apache) | intra (intranetaren birbideraketa)" ;;
 esac
 }
 main "$@"
