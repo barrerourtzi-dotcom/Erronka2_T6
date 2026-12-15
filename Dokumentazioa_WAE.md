@@ -71,6 +71,26 @@ Datu-basea `core_intranet` da, 192.168.10.7 makina berean. PHPek `root` erabiltz
 5. Iruzkin bat idazteko: bete *Izenburua* eta *Mezua*, eta sakatu **Publikatu**.
 6. Iruzkin guztiak beheko zerrendan ikusten dira, egilearekin eta datarekin.
 
+### Intranetaren orriak eta diseinua
+
+Orri guztiek diseinu korporatibo bera dute: Core-ren berde iluna (goiko barra, izenburuak eta botoiak), atzealde argia eta txartel zuriak. Goiko menua orri guztietan dago (*GLPI Ticketing*, *Kudeaketa* eta *Irten*), eta orrien artean nabigatzeko balio du. Diseinurako Bootstrap erabiltzen da; kendu direnak jQuery eta Ajax (`$.ajax`) dira (ikus *Kanpo liburutegiak kendu*).
+
+![Intranetaren saio-hasiera orria](Irudiak/wae2-09-intranet-login.jpg)
+
+*Saio-hasiera: erabiltzailea eta pasahitza, Core-ren logoarekin eta koloreekin.*
+
+![Intranetaren hasiera orria](Irudiak/wae2-10-intranet-hasiera.jpg)
+
+*Hasiera orria: ongietorria, saioa hasi duen erabiltzailea eta goiko menua (GLPI Ticketing, Kudeaketa, Irten).*
+
+![Iruzkin berria eta iruzkinen zerrenda](Irudiak/wae2-11-intranet-iruzkinak.jpg)
+
+*Iruzkin berria gehitzeko formularioa eta iruzkinen zerrenda, egilearekin eta datarekin.*
+
+![Kudeaketa panela](Irudiak/wae2-12-intranet-kudeaketa.jpg)
+
+*Kudeaketa panela: iruzkin bakoitzak* del *botoia du ezabatzeko.*
+
 ### Iruzkinak eta kudeaketa
 
 Iruzkinak datu-baseko `iruzkinak` taulatik datoz eta `sp_get_iruzkinak()` prozedurak ematen ditu, egilearen izenarekin. Iruzkin berria `sp_insert_iruzkina()` prozedurarekin gordetzen da, saioa hasi duen erabiltzailearen IDarekin.
