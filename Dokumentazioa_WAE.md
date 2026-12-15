@@ -151,6 +151,67 @@ Kopia berreskuratzeko:
 2. *Copias de seguridad existentes* zerrendan, sakatu kopiaren **Restaurar** botoia.
 3. Aukeratu zer berreskuratu (datu-basea, pluginak, gaiak, igoerak, besteak) eta jarraitu urratsei.
 
-*All-in-One WP Migration* gunea XAMPPetik 110. MVra eramateko bakarrik erabili zen (ikus *Egindako urratsak*).
+#### Bigarren sistema: All-in-One WP Migration
+
+*All-in-One WP Migration* pluginarekin ere egin daiteke kopia. Plugin honekin eraman genuen gunea XAMPPetik 110. MVra (ikus *Egindako urratsak*), eta kopia oso bat ere bada: gune osoa fitxategi bakarrean gordetzen du (`.wpress`), datu-basea, gaiak, pluginak eta multimedia barne. 2026-10-14ko kopia (`localhost-wordpress-20261014-102538-398.wpress`, 46 MB) horrela egin zen.
+
+Kopia egiteko:
+
+1. WordPress-eko panelean: **All-in-One WP Migration → Esportatu**.
+2. Aukeratu **Fitxategia**.
+3. Deskargatu sortutako `.wpress` fitxategia eta gorde zerbitzaritik kanpo (NASean).
+
+Kopia berreskuratzeko:
+
+1. WordPress garbi bat instalatu (edo lehendik dagoena erabili) eta plugina instalatu.
+2. **All-in-One WP Migration → Inportatu** eta aukeratu `.wpress` fitxategia.
+3. Onartu gainidazketa; amaitzean, saioa berriro hasi eta **Ajustes → Enlaces permanentes** gorde.
+
+#### Bi sistemen alderaketa
+
+| | UpdraftPlus | All-in-One WP Migration |
+| --- | --- | --- |
+| Kopia | Zatika (datu-basea, pluginak, gaiak, igoerak, besteak) | Fitxategi bakarra (`.wpress`) |
+| Automatizazioa | Bai: datuak egunero eta webgunea astero, 01:49an | Ez: eskuz egiten da |
+| Non gordetzen da | NASean, automatikoki | Eskuz deskargatu eta gorde |
+| Berreskuratzea | Zati bakoitza bere aldetik berreskura daiteke | Gune osoa batera |
+| Erabilera | Eguneroko babeskopiak | Gune osoa beste zerbitzari batera eramateko |
+
+UpdraftPlus aukeratu dugu eguneroko kopietarako, automatikoa delako eta zati bat bakarrik berreskura daitekeelako. All-in-One WP Migration gune osoa beste makina batera eramateko gordetzen dugu.
+
+## Planifikazioa eta GitHub
+
+### GitHub Projects
+
+Lanaren planifikazioa GitHub Projects-en egin dugu, *Planifikazioa* proiektuan: <https://github.com/users/barrerourtzi-dotcom/projects/6>. Ataza bakoitza issue bat da, eta egoera hiru zutabetan jarraitzen dugu: *Hasigabe*, *Egiten* eta *Eginda*.
+
+25 ataza daude: 17 eginda, 4 egiten eta 4 hasi gabe (2026-12-15). Adibidez: Proxmox klusterra, pfSense, bi domeinuen arteko trust-a, GLPI eta LDAP sinkronizazioa, intranetaren garapena eta WordPress DMZn UpdraftPlus-ekin.
+
+![GitHub Projects: Planifikazioa proiektuko atazak eta egoera](Irudiak/wae2-06-github-project.jpg)
+
+*Planifikazioa proiektua GitHub Projects-en (2026-12-15).*
+
+### Intraneta GitHub-en
+
+Intranetaren kodea `Erronka2_T6` biltegiko `Intranet` karpetan dago. Garapena **`WAE` adarrean** egin da, `main` adarretik bereizita, eta aldaketa bakoitza commit batean gorde da:
+
+| Data | Commit-a | Aldaketa |
+| --- | --- | --- |
+| 2026-12-01 | `ef740ba` | Intranetaren kodea: login-a eta iruzkinak |
+| 2026-12-04 | `6d79e09` | `core.css` eguneratu |
+| 2026-12-11 | `51c2c76`, `94aa1f7` | Ajax gabe (jQuery kendu, `fetch()` erabili) |
+| 2026-12-14 | `d53d3b9` | CSS gabe |
+| 2026-12-14 | `99a1a4d` | `index.php` eguneratu |
+
+![WAE adarreko commit-ak](Irudiak/wae2-07-wae-adarreko-commitak.jpg)
+
+*Intranetaren garapena `WAE` adarrean.*
+
+Dokumentazioa ere adarretan lantzen da: ikasgai bakoitzak bere adarra du (adibidez `WAE-dokumentazioa`, `DB-dokumentazioa`), eta aldaketak pull request baten bidez sartzen dira `main`-en. Biltegian taldeko kide bat baino gehiagok egiten dute lan.
+
+![Biltegiko adarrak](Irudiak/wae2-08-adarrak.jpg)
+
+*`Erronka2_T6` biltegiko adarrak.*
+
 
 Iturriak: Proxmox-eko 110. eta 111. MVen konfigurazioa eta Deskargak karpetako `Intranet_final.zip`, `core-wordpress-tema-euskera-v2.5.zip` eta `.wpress` fitxategiak.
