@@ -8,7 +8,6 @@ Core-k bi datu-base ditu. Intranetarena MariaDB-ko `core_intranet` da (4 taula, 
 
 ![Proxmox: pve1 nodoko makinen zerrenda, 105 (Databasea) barne](Irudiak/db-01-proxmox-pve1.jpg)
 
-*Proxmox-eko pve1 nodoa: makinen zerrenda (2026-12-09).*
 
 ## Egindako urratsak
 
@@ -123,11 +122,9 @@ Funtzioak bi prozedura berritan erabiltzen dira:
 
 ![DBeaver: funtzioak eta prozedurak core_intranet-en](Irudiak/db-02-dbeaver-funtzioak-prozedurak.png)
 
-*Funtzioak (f ikonoa) eta prozedurak DBeaver-en.*
 
 ![CALL sp_get_erabiltzaile_jarduera emaitza](Irudiak/db-03-sp-erabiltzaile-jarduera.png)
 
-*`CALL sp_get_erabiltzaile_jarduera();` emaitza. Une honetan erabiltzaile guztiek IT rola dute.*
 
 ## Triggerrak martxan
 
@@ -135,7 +132,6 @@ Triggerrek aldaketa bakoitza `auditoria_historikoa` taulan gordetzen dute. Pasah
 
 ![auditoria_historikoa taula triggerren erregistroekin](Irudiak/db-04-auditoria-historikoa.png)
 
-*`auditoria_historikoa`: azken erregistroak (UPDATE eta INSERT).*
 
 ## Pasahitz zifratuak
 
@@ -153,11 +149,9 @@ DBeaver-ek (105. MVan) *intranet host* konexioa du (`192.168.10.7:3306`). `core_
 
 ![DBeaver: core_intranet datu-basearen egitura](Irudiak/db-05-dbeaver-egitura.png)
 
-*`core_intranet`-en egitura DBeaver-en: taulak, bistak eta prozedurak (2026-12-11).*
 
 ![DBeaver: iruzkinak taularen datuak](Irudiak/db-06-dbeaver-iruzkinak.png)
 
-*`iruzkinak` taularen datuak: intranetatik argitaratutako 2 iruzkin (2026-12-11).*
 
 ## Rolak (taldeak) eta erabiltzaileak
 
@@ -183,7 +177,6 @@ Scripta `root`-ekin exekutatu zen SSH bidez (`sudo mysql`). Emaitza: `core_iraku
 
 ![MariaDB: core_irakurlea-ren baimenak eta vw_erabiltzaile_jarduera bista](Irudiak/db-07-core-irakurlea-baimenak.png)
 
-*`SHOW GRANTS` eta `vw_erabiltzaile_jarduera` bista (pasahitzaren hash-a ezkutatuta).*
 
 ### Webgunearen erabiltzailea
 
