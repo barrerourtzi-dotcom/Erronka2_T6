@@ -6,25 +6,13 @@ title: 2. Erronka
   <h1>2. Erronka: T6 taldea</h1>
   <p>Core enpresarentzako informatika-azpiegitura diseinatu eta muntatu dugu: Windows Server domeinua, sareko zerbitzuak, Proxmox klusterra erabilgarritasun handiarekin, NAS bidezko babeskopiak, GLPI, web aplikazioak, datu-baseak, Arduino bidezko sarbide-kontrola eta azpiegitura osoaren aurrekostua.</p>
   <div class="tags">
-    <span>core.lan</span>
     <span>Windows Server</span>
     <span>Active Directory</span>
-    <span>DNS eta DHCP</span>
-    <span>GPO</span>
-    <span>DFS</span>
-    <span>PowerShell</span>
-    <span>Proxmox VE</span>
-    <span>Ceph</span>
-    <span>Erabilgarritasun handia (HA)</span>
+    <span>Proxmox VE (HA)</span>
     <span>pfSense</span>
-    <span>OpenVPN</span>
-    <span>SFTP</span>
-    <span>OpenMediaVault (RAID 5)</span>
+    <span>NAS RAID 5</span>
     <span>GLPI</span>
     <span>WordPress</span>
-    <span>UpdraftPlus</span>
-    <span>Jitsi Meet</span>
-    <span>MariaDB</span>
     <span>MongoDB</span>
     <span>Arduino</span>
   </div>
