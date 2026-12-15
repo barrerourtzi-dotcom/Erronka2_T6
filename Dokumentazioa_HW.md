@@ -89,7 +89,7 @@ Aurrekostu honetako ekipo eta software guztien inbentarioa da: erosketa egin ond
 | ZRB-05          | Kluster nodoa (pve1)               | Dell PowerEdge T160                                       | Proxmox VE                   | 192.168.71.185        | Berria, Basic      |
 | ZRB-06          | Kluster nodoa (pve2)               | Dell PowerEdge T160                                       | Proxmox VE                   | 192.168.71.190        | Berria, Basic      |
 | ZRB-07          | Kluster nodoa (pve3)               | Dell PowerEdge T160                                       | Proxmox VE                   | 192.168.71.184        | Berria, Basic      |
-| NAS-01          | NAS biltegia                       | Lehendik dagoena, RAID 5                                  | OpenMediaVault               | 192.168.71.188        | Babeskopiak        |
+| NAS-01          | NAS biltegia                       | Lehendik dagoena, RAID 5                                  | OpenMediaVault               | 192.168.10.8          | Babeskopiak        |
 | BEZ-01 – BEZ-09 | Bezeroa (9)                        | Dell Pro QCM1250                                          | Windows 11 Pro               | DHCP, 192.168.40.0/24 | Lanpostu arrunta   |
 | BEZ-10          | Bezeroa, lanpostu egokitua         | Dell Pro QCM1250, Samsung 32" pantaila, Ceratech teklatua | Windows 11 Pro               | DHCP, 192.168.40.0/24 | Ikusmen arazoak    |
 
@@ -173,7 +173,176 @@ USB kablearen ordez haririk gabe bidali: ESP32 batek WiFi eta Bluetooth ditu, et
 
 Sarbide-kodea programan bertan idatzita dago. Hobe litzateke EEPROMean gordetzea edo zerbitzaritik egiaztatzea, eta sarbide-saiakera bakoitza ere MongoDB-n gordetzea.
 
-## 8. Prezioen iturriak
+## 8. Babeskopien plana
+
+### 8.1 Helburuak
+
+Babeskopien planak bi galdera erantzuten ditu: zenbat datu gal ditzakegu gehienez (RPO, *Recovery Point Objective*) eta zenbat denbora behar dugu zerbitzu bat berreskuratzeko (RTO, *Recovery Time Objective*).
+
+| Helburua | Balioa | Zergatik |
+|---|---|---|
+| RPO | 24 ordu | Kopiak egunero egiten dira; matxura batean gehienez azken eguneko aldaketak galtzen dira |
+| RTO (makina bat) | Ordu 1 baino gutxiago | Makina oso bat NASetik berreskuratzea, kopia osoa delako (ez da kopia inkrementalik kateatu behar) |
+| RTO (nodo baten matxura) | Minutu batzuk | Ez da kopiarik behar: HAk makinak beste nodo batean pizten ditu (ikus SB dokumentazioa) |
+
+Klusterrak (Ceph eta HA) eta babeskopiek arazo desberdinak konpontzen dituzte. Ceph-ek datu bakoitzaren hiru kopia gordetzen ditu, baina makina baten barruan fitxategi bat ezabatzen bada edo ransomware batek datuak zifratzen baditu, aldaketa hori hiru kopietara errepikatzen da berehala. Kasu horietarako aurreko egun bateko kopia behar da, klusterretik kanpo gordeta.
+
+### 8.2 Zer, noiz eta non
+
+| Zer | Tresna | Noiz | Mota | Non | Atxikipena |
+|---|---|---|---|---|---|
+| Makina birtual eta edukiontzi guztiak (pfSense, WS_T6, GLPI, WordPress, intraneta, SFTP...) | Proxmox VE (`vzdump`) | Egunero, 14:27 | Osoa, *snapshot* moduan (makinak gelditu gabe), `zstd` konpresioarekin | NAS-01 (`nas` biltegia, `//192.168.10.8/datos/proxmox`) | Azken 3 kopiak makina bakoitzeko |
+| Langileen fitxategiak (`LANGILEAK`, DFS) | Windows-en programatutako ataza (`robocopy /MIR`) | Egunero, 21:00 | Ispilua | WS_T6-ren `C:\Babeskopiak\LANGILEAK` | Azken egoera |
+| WordPress | UpdraftPlus plugina | WordPress-en konfigurazioaren arabera | Fitxategiak eta datu-basea | Ikus WAE dokumentazioa | — |
+
+- **Snapshot moduak** makina piztuta dagoela kopiatzen du: Proxmox-ek diskoaren argazki bat hartzen du une batean, eta argazki horretatik kopiatzen du. Langileek ez dute etenaldirik nabaritzen.
+- **14:27** ordua aukeratu dugu ikastetxean makinak piztuta daudenean egiteko. Benetako enpresa batean gauez egingo genuke (adibidez 02:00etan), lan-orduetatik kanpo.
+- **Atxikipena 3 kopiakoa da**: kopia oso bakoitzak ~180 GB hartzen ditu eta NASak 960 GB ditu. Hasieran 3 azken + 7 eguneko + 4 asteko kopia gordetzen genituen, eta NASa %93ra iritsi zen. Kopia zaharrak ezabatu eta `keep-last=3` jarri dugu (~540 GB gehienez); Proxmox-ek berak ezabatzen du zaharrena kopia berri bakoitzaren ondoren.
+- **Jakinarazpenak**: kopia bakoitzaren ondoren Proxmox-ek posta elektroniko bat bidaltzen du emaitzarekin, kopia batek huts egiten badu berehala jakiteko.
+
+### 8.3 Biltegia: NASa
+
+Kopiak NAS-01 ekipoan gordetzen dira (OpenMediaVault, fisikoa), klusterretik kanpo: Proxmox-eko hiru nodoak galduta ere, kopiak NASean daude.
+
+| Ezaugarria | Balioa |
+|---|---|
+| Sistema eragilea | OpenMediaVault (Debian-en oinarritua, software librea) |
+| IPa | 192.168.10.8 (Infraestruktura LANa, pve1-en `eno3` portuan) |
+| RAIDa | RAID 5 (disko bat hondatuz gero datuak ez dira galtzen) |
+| Partekatzea | `datos` (SMB/CIFS), `/proxmox` azpikarpeta |
+| Sarbidea | Proxmox-eko hiru nodoak bakarrik, TCP 445 portuan (pfSense-ko `PROXMOX_NODOAK` aliasa eta WAN araua). Web interfazea LANetik eta VPNtik |
+
+<!-- EGITEKO: OMV-ren argazkiak (Storage > RAID Management: RAID 5 eta diskoak; File Systems: tamaina eta erabilera). -->
+
+### 8.4 Softwarea
+
+Erabilitako software guztia librea da, WS_T6-ko `robocopy` izan ezik (Windows-ekin batera dator, lizentzia gehigarririk gabe):
+
+| Softwarea | Lizentzia | Zertarako |
+|---|---|---|
+| Proxmox VE (`vzdump`) | AGPLv3 | Makina birtualen eta edukiontzien kopiak eta berreskuratzea |
+| OpenMediaVault | GPLv3 | NASa (RAIDa, partekatzeak) |
+| UpdraftPlus | GPL | WordPress-en kopiak |
+| `robocopy` | Windows-en barnean | Fitxategien ispilua WS_T6-n |
+
+### 8.5 3-2-1 araua eta hobekuntzak
+
+Babeskopien 3-2-1 arauak hau dio: datuen **3 kopia**, **2 euskarri** desberdinetan, eta **1 enpresatik kanpo**.
+
+| Araua | Gure egoera |
+|---|---|
+| 3 kopia | Bai: jatorrizko datuak (Ceph, 3 erreplika) + NASeko kopiak |
+| 2 euskarri | Bai: nodoen diskoak eta NASeko RAIDa |
+| 1 kanpoan | **Ez**: NASa zerbitzarien gela berean dago. Sute edo lapurreta batean dena galduko litzateke |
+
+Hobekuntza proposamenak:
+
+1. **Kanpoko kopia**: NASeko `proxmox` karpeta astean behin beste kokapen batera kopiatzea (adibidez beste egoitza bateko bigarren NAS batera edo hodeiko biltegi batera, `rclone` tresnarekin eta zifratuta).
+2. **Proxmox Backup Server**: kopia inkrementalak eta deduplikazioa egiten ditu. Kopia osoen ordez aldaketak bakarrik gordetzen direnez, leku berean askoz kopia gehiago gorde litezke (adibidez 14 egun).
+3. **LANGILEAK NASera**: WS_T6-ko `robocopy` ataza NASera kopiatzeko aldatzea, zerbitzari beraren diskoan gorde beharrean (orain zerbitzaria hondatuz gero kopia ere galtzen da).
+
+### 8.6 Berreskuratzeko prozedura
+
+Makina birtual bat NASeko kopia batetik berreskuratzeko:
+
+1. Proxmox-en: **Datacenter → nodoa → `nas` biltegia → Backups**.
+2. Makinaren kopia aukeratu (data eta ordua) eta **Restore** sakatu.
+3. Helburuko biltegia aukeratu (`ceph-vm` makina HAn jarraitzeko, edo `local-lvm`) eta VMIDa. Jatorrizko makina oraindik badago eta biak batera piztu behar badira, VMID berri bat erabili eta sare-txartela deskonektatuta piztu (IP bera ez errepikatzeko).
+4. Makina piztu eta zerbitzua egiaztatu.
+
+Komando bidez:
+
+```bash
+# Makina birtual bat berreskuratu (VMID berriarekin, ceph-vm biltegian)
+qmrestore /mnt/pve/nas/dump/vzdump-qemu-101-<data>.vma.zst 901 --storage ceph-vm --unique 1
+# Edukiontzi bat berreskuratu
+pct restore 902 /mnt/pve/nas/dump/vzdump-lxc-102-<data>.tar.zst --storage ceph-vm --unique 1
+```
+
+`--unique 1` aukerak MAC helbide berriak sortzen ditu, jatorrizko makinarekin gatazkarik ez izateko.
+
+<!-- EGITEKO: berreskuratze-proba (GLPI-Backup 101 → VMID 901, ceph-vm), denbora neurtu eta argazkiak. -->
+
+### 8.7 Jarraipena
+
+| Zer | Noiz | Nork |
+|---|---|---|
+| Kopien jakinarazpen-mezuak irakurri | Egunero | IKT arduraduna |
+| NASeko lekua eta RAIDaren egoera egiaztatu (OMV panela) | Astean behin | IKT arduraduna |
+| Berreskuratze-proba bat (makina bat VMID berri batean) | Hilean behin | IKT arduraduna |
+| Plana berrikusi (makina berriak, tamainak, atxikipena) | Urtean behin edo azpiegitura aldatzean | IKT taldea |
+
+Probatu gabeko kopia batek ez du ezer bermatzen: horregatik hilean behin berreskuratze-proba bat egitea planaren parte da.
+
+## 9. Beroan konekta daitezkeen gailuak (hot-swap)
+
+### 9.1 Zer diren
+
+Beroan konekta daitezkeen gailuak (*hot-swap* edo *hot-plug*) zerbitzaria piztuta dagoela atera eta sar daitezke, zerbitzua gelditu gabe. Jarraikortasunerako garrantzitsuak dira: osagai bat hondatzen denean, ordezkoa jartzeko ez da zerbitzaria itzali behar.
+
+| Gailua | Nola funtzionatzen du | Zer behar du |
+|---|---|---|
+| **Diskoak** (*hot-plug* bahiak) | Diskoak aurrealdeko erretiluetan (*caddy*) daude, eta atzeko plaka (*backplane*) batera konektatzen dira, kablerik gabe | Hot-plug onartzen duen RAID kontrolatzaile bat (Dell-en PERC H755, adibidez). RAIDarekin, disko bat hondatzean beste diskoek jarraitzen dute, eta berria jartzean kontrolatzaileak automatikoki berreraikitzen du RAIDa |
+| **Elikadura-iturriak** (erredundanteak) | Zerbitzariak bi iturri ditu, bakoitza bere korronte-hartunera konektatuta. Bat hondatzen bada, besteak zerbitzari osoa elikatzen du | Iturri bakoitza zerbitzari osoa elikatzeko gai izatea, eta ahal bada korronte-lerro desberdinetara konektatzea |
+| **SAI** (UPS) | Bateriak dituen gailua, argia joaten denean zerbitzariak elikatzen dituena. Bateria aldatzeko ere ez da gailua itzali behar | Zerbitzariak ordenan itzaltzeko softwarea (NUT edo PowerChute), bateria agortu aurretik |
+
+Klusterrak dagoeneko softwarez babesten ditu nodoen matxurak (HA eta Ceph, ikus SB dokumentazioa). Beroan konekta daitezkeen gailuek beste maila bat gehitzen dute: disko edo iturri bat hondatzean nodoa ez da erortzen, eta, beraz, makinak ez dira mugitu behar.
+
+### 9.2 Aurrekostuko zerbitzariak
+
+2. ataleko aurrekostuan zazpi zerbitzariak Dell PowerEdge T160 dira. Eredu horrek ez du beroan konekta daitekeen gailurik:
+
+| Ezaugarria | Dell PowerEdge T160 |
+|---|---|
+| Diskoak | Kablez konektatuak (PERC S160 kontrolatzailea), ez *hot-plug* |
+| Elikadura-iturria | Bakarra, kablez konektatua (300 W edo 500 W), ez erredundantea |
+| Hot-plug bakarra | Aukerako BOSS-N1 txartela (abioko bi M.2 disko, atzealdetik) |
+
+Horrek esan nahi du disko edo iturri bat hondatzean zerbitzaria itzali behar dela konpontzeko. Proxmox klusterreko nodoetan, HAk makinak beste nodo batera eramaten ditu bitartean, baina Windows Server eta Ubuntu zerbitzarietan zerbitzua gelditu egiten da.
+
+### 9.3 Proposamena eta aurrekontua
+
+Bi aukera aztertu ditugu:
+
+**A aukera: SAIa (ezinbestekoa).** Edozein kasutan, argi-eten batek zerbitzari guztiak batera itzaliko lituzke, eta Ceph-ek eta datu-baseek ez dute bat-bateko itzaltzerik ondo jasaten. SAI batek minutu batzuk ematen ditu zerbitzariak ordenan itzaltzeko.
+
+| Elementua | Eredua | Kopurua | Prezioa | Guztira |
+|---|---|---|---|---|
+| SAI, dorrea | APC Smart-UPS C SMC1500IC, 1500 VA / 900 W, LCD, SmartConnect | 1 | 829,00 € | 829,00 € |
+
+Dorre formatukoa aukeratu dugu, enpresak ez duelako rack armairurik (2. atala).
+
+**B aukera: klusterreko nodoak hot-plug-ekin.** Klusterreko hiru nodoetarako (ZRB-05 – ZRB-07) T160-aren ordez Dell PowerEdge T360 erostea: diskoak aurrealdeko *hot-plug* bahietan ditu (PERC H755 kontrolatzailea) eta bigarren iturri erredundantea onartzen du.
+
+| Elementua | Eredua | Kopurua | Prezioa | Guztira |
+|---|---|---|---|---|
+| Kluster nodoa | Dell PowerEdge T360, Xeon 6325P, 32 GB RAM, 480 GB SSD hot-plug, PERC H755 | 3 | 5.664,63 € | 16.993,89 € |
+| T160-ak kenduta (2. atala) | Dell PowerEdge T160 | −3 | 1.974,25 € | −5.922,75 € |
+| Bigarren iturria | Dell 700 W *hot-plug*, Titanium | 3 | ~380,00 € | ~1.140,00 € |
+| Ceph-erako diskoa | Samsung PM893 960 GB SATA, datu-zentrokoa | 3 | 757,40 € | 2.272,20 € |
+| **Gehigarria, BEZa barne** | | | | **~14.483,34 €** |
+
+- Iturriaren prezioa erreferentzia da (Dell Kanada, 551,68 CAD); Dell-i aurrekontua eskatu behar zaio T360-rako pieza zehatzarekin.
+- **SSD datu-zentrokoak** aukeratu ditugu Ceph-erako, eta ez kontsumokoak: idazketa gehiago jasaten dituzte (Ceph-ek asko idazten du) eta argia joatean datuak babesteko kondentsadoreak dituzte (*power loss protection*). 5. atalean esaten den bezala, Ceph-erako disko bereiziak ez zeuden aurrekostuan.
+
+**Gomendioa:** A aukera berehala egitea, merkea delako eta zerbitzari guztiak babesten dituelako. B aukerak nodo bakoitza ~2,9 aldiz garestitzen du; klusterreko HAk nodo baten matxura dagoeneko konpontzen duenez, B aukera klusterra handitzean edo T160-ak berritzean egitea proposatzen dugu.
+
+### 9.4 Inplementazio plana
+
+Pauso guztiak lan-orduetatik kanpo egingo lirateke, eta bat bakarrik aldi berean, beti klusterrak quorum-a eta Ceph-ek `HEALTH_OK` egoera dituela egiaztatuta.
+
+| Fasea | Zer | Nola | Etenaldia |
+|---|---|---|---|
+| 1. SAIa | SAIa kokatu eta bete arte kargatu. Zerbitzariak banan-banan konektatu: klusterreko nodo bakoitzaren makinak beste nodoetara migratu, nodoa itzali, SAIra konektatu eta piztu. WS_T6 eta Ubuntu zerbitzariak lan-orduetatik kanpo | Proxmox (migrazio bizia), HA | Klusterrean ez; beste zerbitzarietan minutu batzuk |
+| 2. SAIaren softwarea | SAIa USB bidez nodo batera konektatu eta NUT (*Network UPS Tools*) instalatu; beste zerbitzariak eta NASa NUT bezero gisa. Bateria %30era jaistean zerbitzariak ordenan itzaltzen dira | `apt install nut` | Ez |
+| 3. Proba | SAIaren argia kendu: NUT-ek abisua eman eta zerbitzariak ordenan itzali behar ditu | — | Proba egunean |
+| 4. Nodo berriak (B aukera) | T360 bat klusterrera gehitu, makinak hara migratu eta T160 zaharra klusterretik atera (`pvecm delnode`). Nodoz nodo, hiru aldiz | Proxmox, Ceph (`pveceph osd create`) | Ez |
+| 5. Iturriak eta diskoak (B aukera) | Bigarren iturria beroan sartu eta beste korronte-lerro batera konektatu. Ceph-erako SSDa bahi batean beroan sartu eta OSD gisa gehitu | iDRAC, Proxmox | Ez (*hot-plug*) |
+| 6. Probak (B aukera) | Nodo baten iturri bat deskonektatu (nodoak jarraitu behar du) eta disko bat atera eta sartu (Ceph-ek berreskuratu behar du) | — | Ez |
+
+Plan honekin klusterrak ez du inoiz zerbitzurik gelditzen: nodo bat itzali behar denean, haren makinak beste nodoetara migratzen dira lehenago.
+
+## 10. Prezioen iturriak
 
 - Zerbitzariak: <https://www.pccomponentes.com/servidor-dell-poweredge-t160-intel-xeon-6315p-32gb-2tb-torre-no-os>
 - Bezeroak: <https://www.pccomponentes.com/categorias/mini-pcs>
@@ -183,3 +352,8 @@ Sarbide-kodea programan bertan idatzita dago. Hobe litzateke EEPROMean gordetzea
 - Pantaila: <https://www.pccomponentes.com/monitores-pc/31-5-pulgadas/32-pulgadas/acer/dell/hp/lg/samsung?page=2>
 - Teklatua: <https://es.rs-online.com/web/p/teclados/2842845>
 - NVDA: <https://www.nvaccess.org/>
+- SAIa: <https://es.rs-online.com/web/p/sistemas-de-alimentacion-ininterrumpida/2010844>
+- Dell PowerEdge T360: <https://www.pccomponentes.com/servidor-dell-poweredge-t360-intel-xeon-6325p-32gb-480gb-ssd-torre-no-os>
+- Dell 700 W iturria (erreferentzia): <https://www.dell.com/en-ca/shop/p/apd/450-amih/>
+- Samsung PM893 960 GB: <https://arvutitark.ee/en/network-devices/server-accessories/ssd-sata25-960gb-pm893-tlcmz7l3960hcjr-00a07-samsung-1111188>
+- Dell PowerEdge T160 (diskoak eta iturria): <https://www.storagereview.com/review/dell-poweredge-t160-server-review>
