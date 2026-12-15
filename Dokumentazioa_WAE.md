@@ -101,7 +101,6 @@ GLPIn probatu dugu. GLPI eta LDAP sinkronizatu ditugu (GitHub Projects-eko #38 a
 
 ![GLPIren saio-hasiera core.lan LDAP jatorriarekin](Irudiak/szi2-15-https-glpi.jpg)
 
-*https://glpi.core.eus: saio-hasiera core.lan LDAP jatorriarekin.*
 
 | | Datu-basea (bcrypt) | LDAP (Active Directory) |
 | --- | --- | --- |
