@@ -65,15 +65,23 @@ title: 2. Erronka
 
 ## Azpiegitura laburki
 
-| Ekipoa | Funtzioa | IP helbidea |
-|---|---|---|
-| WS_T6 | Windows Server, core.lan domeinuko kontrolatzailea, DNS eta DHCP | 192.168.10.1 |
-| USWordpress | Ubuntu Server, WordPress (www.core.eus) | 192.168.10.2 |
-| JitsiErronka | Ubuntu Server, Jitsi Meet (jitsi.core.eus) | 192.168.10.3 |
-| WIN11BEZ1, WIN11BEZ2 | Windows 11 bezeroak | 192.168.10.40, 192.168.10.102 |
-| PFSENSE | core.lan sarearen atebidea | 192.168.10.254 |
-| proxmox | Proxmox VE birtualizazio-zerbitzaria | 192.168.71.185 |
-| GLPI | GLPI makina birtuala Proxmox-en | 192.168.71.186 |
+| Ekipoa | Funtzioa | Sarea | IP helbidea |
+|---|---|---|---|
+| WS-T6 | Windows Server: core.lan domeinu-kontrolatzailea, DNS eta DHCP | VLAN 10 · Infraestruktura | 192.168.10.1 |
+| US-Jitsi | Ubuntu Server: Jitsi Meet (jitsi.core.eus) | VLAN 10 · Infraestruktura | 192.168.10.2 |
+| US-GLPI | Ubuntu Server: GLPI (glpi.core.eus) | VLAN 10 · Infraestruktura | 192.168.10.3 |
+| Databasea | Windows 11: MongoDB eta datu-baseen kudeaketa (DBeaver, Compass) | VLAN 10 · Infraestruktura | 192.168.10.6 |
+| Intranet-host | Ubuntu Server: intraneta eta MariaDB (intranet.core.eus) | VLAN 10 · Infraestruktura | 192.168.10.7 |
+| US-Wordpress | Ubuntu Server: WordPress (www.core.eus) | VLAN 20 · DMZ | 192.168.20.10 |
+| US-SFTP | Ubuntu Server: SFTP (sftp.core.eus) | VLAN 20 · DMZ | 192.168.20.9 |
+| WSSirena | Windows Server: Sirena domeinua (baso-konfiantza) | VLAN 30 · Sirena | 192.168.30.1 |
+| W11Bez1, W11Bez2 | Windows 11 bezeroak | VLAN 30 · Sirena | 192.168.30.101, 192.168.30.102 |
+| W11Bez1, W11Bez2 | Windows 11 bezeroak (langileak) | VLAN 40 · Intranet | 192.168.40.101, 192.168.40.102 |
+| Pfsense Proxmox | pfSense suebakia, Proxmox-eko sareen atebidea | VLAN 71 · Klaseko sarea | 192.168.71.136 |
+| Pfsense Isard | pfSense suebakia, IsardVDI-ko sareen atebidea | VLAN 71 · Klaseko sarea | 192.168.71.137 |
+| Pve1, pve2 | Proxmox VE klusterreko nodoak | VLAN 71 · Klaseko sarea | 192.168.71.185, 192.168.71.190 |
+| NAS | OpenMediaVault, RAID 5: babeskopiak | VLAN 71 · Klaseko sarea | 192.168.71.188 |
+| Switch | Sareko switch-a | VLAN 71 · Klaseko sarea | 192.168.71.182 |
 
 ## Biltegia
 
