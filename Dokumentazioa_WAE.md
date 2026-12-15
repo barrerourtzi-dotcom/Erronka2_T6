@@ -95,6 +95,26 @@ if ($datuak && password_verify($param->password, $datuak['pasahitza_hash'])) {
 
 Fitxategi berria (`PHP/login/index.php`) 192.168.10.7-ra igo behar da.
 
+#### Beste saio-hasiera sistema bat: LDAP
+
+Datu-baseko erabiltzaile eta pasahitzaz gain, beste saio-hasiera sistema bat aztertu eta probatu dugu: **LDAP**, domeinuko Active Directory-aren aurka (`core.lan`, WS-T6, 192.168.10.1). Sistema honetan erabiltzaileak ez du kontu berezirik behar: bere domeinuko erabiltzailea eta pasahitza erabiltzen ditu, eta pasahitza Active Directoryk egiaztatzen du, ez aplikazioak.
+
+GLPIn probatu dugu. GLPI eta LDAP sinkronizatu ditugu (GitHub Projects-eko #38 ataza), eta saio-hasieran *core.lan* jatorria aukeratuta domeinuko erabiltzaile batekin sartu gara. Lehen aldiz sartzean, GLPIk erabiltzailea automatikoki sortzen du Active Directoryko datuekin.
+
+![GLPIren saio-hasiera core.lan LDAP jatorriarekin](Irudiak/szi2-15-https-glpi.jpg)
+
+*https://glpi.core.eus: saio-hasiera core.lan LDAP jatorriarekin.*
+
+| | Datu-basea (bcrypt) | LDAP (Active Directory) |
+| --- | --- | --- |
+| Non daude erabiltzaileak | `core_intranet` datu-basean | Domeinuko Active Directoryn |
+| Pasahitza nork egiaztatzen du | Intraneta (`password_verify()`) | Domeinu-kontrolatzaileak |
+| Erabiltzaile berriak | Intranetan sortu behar dira | Domeinuan sortzen dira, ez aplikazio bakoitzean |
+| Pasahitz bera aplikazio guztietan | Ez | Bai |
+| Domeinu-kontrolatzailea erortzen bada | Saio-hasierak funtzionatzen du | Ezin da saioa hasi |
+
+Intranetean datu-baseko saio-hasiera mantendu dugu, eskatzen zena hori zelako eta intraneta domeinu-kontrolatzailearen menpe ez egoteko. LDAP intranetera eramateko, `login/index.php`-n PHPko `ldap_connect()` eta `ldap_bind()` funtzioak erabiliko lirateke WS-T6 zerbitzariaren aurka, eta rola erabiltzailearen domeinuko taldetik hartuko litzateke.
+
 ### Kanpo liburutegiak kendu
 
 jQuery kendu da (`jquery-4.0.0.min.js` eta `$.ajax`). Haren ordez nabigatzailearen `fetch()` erabiltzen da, liburutegirik gabe. Egitura berdinak mantentzen dira: datuak `param` parametroan bidaltzen dira JSON gisa, eta PHPk `{msg, data}` itzultzen du. Bootstrap CDNtik kargatzen da oraindik, diseinurako bakarrik.
