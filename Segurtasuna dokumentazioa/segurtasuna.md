@@ -60,6 +60,7 @@ Diseinatutako arkitekturak **defentsa sakonean** (*defense-in-depth*) bermatzen 
 
 3.  **Konfidentzialtasuna:** Bigarren enpresarekiko komunikazioa VPN tunel baten bidez bideratzen da, datuak Internet publikotik zifratuta bidaiatzen dutela ziurtatuz.
 
+
 **2\. Segurtasun gehigarria: Suricata IDSa eta OpenCanary Honeypota**
 
 Sarearen segurtasuna indartzeko, Suricata IDS eta OpenCanary honeypot sistemak ezarri ditugu, bakoitzak funtzio desberdin bat izango duelarik. Bi tresnak batera erabilita, kanpoko zein barneko mehatxuen aurrean detekzio-gaitasun handiagoa lortzea da helburua.
@@ -96,11 +97,13 @@ DMZko azpisarean kokatu dugu, WordPress zerbitzariaren ondoan baina makina birtu
 
 Horrez gain, azpiegituraren azpisarean bigarren OpenCanary makina bat ezartzea aurreikusten da, bertako zerbitzarietara zuzendutako baimenik gabeko konexio-saiakerak eta barneko mugimendu susmagarriak hautemateko.
 
-3\. HTTPS EZARTZEA
 
-4\. VPN
+**3\. HTTPS EZARTZEA**
 
-4.1. Etxetik enpresara tunela
+
+**4\. VPN**
+
+**4.1. Etxetik enpresara tunela**
 
 Enpresako langileak beraien etxeetatik enpresako sarera era seguruan konektatzeko **OpenVPN** aukeratu dugu, informazioaren konfidentzialtasuna nahiz osotasuna bermatzeko irtenbide aproposena dela uste baitugu.
 
@@ -112,7 +115,7 @@ Azkenik, sareko diseinuari dagokionez, OpenVPN oso malgua da eta sistema eragile
 
 Langileak enpresara konektatu ahal izateko, bertako Active Direcoryko erabiltzaileak erabiliz sartu ahal izateko konfiguratu dugu.
 
-4.2. 1.enpresatik 2.enpresara tunela
+**4.2. 1.enpresatik 2.enpresara tunela**
 
 Lehenengo eta bigarren enpresen arteko lotura segurua ezartzeko **IPsec** protokoloa aukeratu dugu, *Site-to-Site* (egoitzatik egoitzara) konexioetarako estandarrik sendoena eta eraginkorrena delako, enpresaren segurtasun-planak eskatzen dituen bermeak betez.
 
