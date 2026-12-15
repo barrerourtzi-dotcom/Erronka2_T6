@@ -1,0 +1,164 @@
+#!/bin/bash
+# SZI: DNS eta DHCP (WS_T6) eta Apache-ren optimizazioa (GLPI, intraneta, WordPress).
+# pve1-en exekutatzen da:   ... | bash -s ws    (DNS eta DHCP, WinRM bidez)
+#                           ... | bash -s web   (Apache, SSH bidez)
+# pve1-i aldi baterako IP bat jartzen dio vmbr1-en (LAN 192.168.10.0/24) eta amaieran kentzen du.
+
+main() {
+MODUA="${1:-}"
+LANIP=""
+
+hasi_sarea() {
+  for c in 250 249 248; do
+    if ! arping -q -c2 -i vmbr1 -S 0.0.0.0 192.168.10.$c >/dev/null 2>&1; then LANIP=192.168.10.$c; break; fi
+  done
+  [ -z "$LANIP" ] && { echo "Ez dago IP librerik vmbr1-en"; exit 1; }
+  echo ">> pve1-en aldi baterako IPa: $LANIP (vmbr1)"
+  ip route del 192.168.10.0/24 via 192.168.71.136 2>/dev/null
+  ip addr add "$LANIP/24" dev vmbr1
+  ip route replace 192.168.20.0/24 via 192.168.10.254
+  trap amaitu_sarea EXIT
+}
+
+amaitu_sarea() {
+  ip route del 192.168.20.0/24 via 192.168.10.254 2>/dev/null
+  ip addr del "$LANIP/24" dev vmbr1 2>/dev/null
+  ip route replace 192.168.10.0/24 via 192.168.71.136
+  echo ">> pve1-en sarea lehengoratuta (aldi baterako IPa kenduta)"
+}
+
+ws() {
+  python3 -c 'import winrm' 2>/dev/null || { echo ">> python3-winrm instalatzen..."; apt-get install -y -qq python3-winrm >/dev/null; }
+  timeout 3 bash -c '</dev/tcp/192.168.10.1/5985' 2>/dev/null || { echo "WS_T6: 5985 portua (WinRM) itxita"; return 1; }
+  python3 - <<'PY'
+import getpass, winrm
+
+DNS = r'''
+$fqdn = ([System.Net.Dns]::GetHostByName($env:COMPUTERNAME)).HostName
+function Ptr($zona,$izena,$helburua){
+  if(-not (Get-DnsServerResourceRecord -ZoneName $zona -Name $izena -RRType Ptr -EA SilentlyContinue)){
+    Add-DnsServerResourceRecordPtr -ZoneName $zona -Name $izena -PtrDomainName $helburua; "PTR gehituta: $izena.$zona -> $helburua"
+  } else { "PTR badago: $izena.$zona" } }
+if(-not (Get-DnsServerZone -Name '40.168.192.in-addr.arpa' -EA SilentlyContinue)){
+  Add-DnsServerPrimaryZone -NetworkId '192.168.40.0/24' -ReplicationScope Forest -DynamicUpdate Secure; 'Eremua sortuta: 40.168.192.in-addr.arpa'
+} else { 'Eremua badago: 40.168.192.in-addr.arpa' }
+Ptr '10.168.192.in-addr.arpa' '1' ($fqdn + '.')
+if(-not (Get-DnsServerResourceRecord -ZoneName core.lan -Name nas -RRType A -EA SilentlyContinue)){
+  Add-DnsServerResourceRecordA -ZoneName core.lan -Name nas -IPv4Address 192.168.10.8; 'A gehituta: nas.core.lan -> 192.168.10.8'
+} else { 'A badago: nas.core.lan' }
+Ptr '10.168.192.in-addr.arpa' '8' 'nas.core.lan.'
+foreach($z in 'core.lan','10.168.192.in-addr.arpa','20.168.192.in-addr.arpa','40.168.192.in-addr.arpa'){
+  if(Get-DnsServerZone -Name $z -EA SilentlyContinue){ Set-DnsServerPrimaryZone -Name $z -DynamicUpdate Secure -EA SilentlyContinue } }
+Set-DnsServerScavenging -ScavengingState $true -ScavengingInterval 7.00:00:00 -RefreshInterval 7.00:00:00 -NoRefreshInterval 7.00:00:00 -ApplyOnAllZones
+'--- EMAITZA ---'
+Get-DnsServerZone | ? { -not $_.IsAutoCreated -and $_.ZoneName -ne 'TrustAnchors' } | Select ZoneName,ZoneType,IsReverseLookupZone,DynamicUpdate,@{n='Aging';e={(Get-DnsServerZoneAging $_.ZoneName -EA SilentlyContinue).AgingEnabled}} | Format-Table -AutoSize | Out-String -Width 150
+'Scavenging: ' + (Get-DnsServerScavenging).ScavengingState + ' (' + (Get-DnsServerScavenging).ScavengingInterval + ')'
+'--- PTR 10.168.192 ---'
+Get-DnsServerResourceRecord -ZoneName 10.168.192.in-addr.arpa -RRType Ptr | % { '192.168.10.' + $_.HostName + ' -> ' + $_.RecordData.PtrDomainName }
+'--- Probak ---'
+'192.168.10.1 -> ' + (Resolve-DnsName 192.168.10.1 -Server 127.0.0.1 -EA SilentlyContinue).NameHost
+'192.168.10.8 -> ' + (Resolve-DnsName 192.168.10.8 -Server 127.0.0.1 -EA SilentlyContinue).NameHost
+'nas.core.lan -> ' + (Resolve-DnsName nas.core.lan -Server 127.0.0.1 -EA SilentlyContinue).IPAddress
+'''
+
+DHCP = r'''
+function IpZ($ip){ $b=([System.Net.IPAddress]"$ip").GetAddressBytes(); [Array]::Reverse($b); [BitConverter]::ToUInt32($b,0) }
+$s10 = Get-DhcpServerv4Scope | ? { "$($_.ScopeId)" -eq '192.168.10.0' }
+if($s10){
+  foreach($ip in '192.168.10.1','192.168.10.2','192.168.10.3','192.168.10.6','192.168.10.7','192.168.10.8','192.168.10.254'){
+    $n = IpZ $ip
+    if($n -lt (IpZ $s10.StartRange) -or $n -gt (IpZ $s10.EndRange)){ "Tartetik kanpo (ez da behar): $ip"; continue }
+    $excl = Get-DhcpServerv4ExclusionRange -ScopeId 192.168.10.0 -EA SilentlyContinue
+    if($excl | ? { $n -ge (IpZ $_.StartRange) -and $n -le (IpZ $_.EndRange) }){ "Baztertuta jada: $ip"; continue }
+    Add-DhcpServerv4ExclusionRange -ScopeId 192.168.10.0 -StartRange $ip -EndRange $ip; "Bazterketa gehituta: $ip"
+  }
+}
+foreach($r in @(@('192.168.40.50','bc-24-11-05-9c-25','W11Bez1'),@('192.168.40.51','bc-24-11-32-58-02','W11Bez2'))){
+  if(Get-DhcpServerv4Reservation -ScopeId 192.168.40.0 -EA SilentlyContinue | ? { $_.ClientId -eq $r[1] -or "$($_.IPAddress)" -eq $r[0] }){ "Erreserba badago: $($r[2])"; continue }
+  Add-DhcpServerv4Reservation -ScopeId 192.168.40.0 -IPAddress $r[0] -ClientId $r[1] -Name $r[2] -Description 'Intranetako bezeroa'; "Erreserba gehituta: $($r[2]) -> $($r[0])"
+}
+Set-DhcpServerv4DnsSetting -DynamicUpdates Always -DeleteDnsRROnLeaseExpiry $true -UpdateDnsRRForOlderClients $true
+'--- EMAITZA ---'
+Get-DhcpServerv4Scope | % {
+  "$($_.ScopeId) '$($_.Name)' $($_.StartRange) - $($_.EndRange)"
+  '  Bazterketak: ' + ((Get-DhcpServerv4ExclusionRange -ScopeId $_.ScopeId -EA SilentlyContinue | % { "$($_.StartRange)-$($_.EndRange)" }) -join ', ')
+  '  Erreserbak:  ' + ((Get-DhcpServerv4Reservation -ScopeId $_.ScopeId -EA SilentlyContinue | % { "$($_.IPAddress)=$($_.Name)" }) -join ', ')
+  '  Aukerak:     ' + ((Get-DhcpServerv4OptionValue -ScopeId $_.ScopeId -EA SilentlyContinue | % { "$($_.OptionId)=$($_.Value -join '/')" }) -join ', ')
+}
+Get-DhcpServerv4DnsSetting | Select DynamicUpdates,DeleteDnsRROnLeaseExpiry,UpdateDnsRRForOlderClients | Format-List | Out-String
+'''
+
+tty = open('/dev/tty')
+print('WS_T6-ko administratzailea [CORE\\Administrador]: ', end='', flush=True)
+erab = tty.readline().strip() or 'CORE\\Administrador'
+pasa = getpass.getpass('Pasahitza: ')
+s = winrm.Session('http://192.168.10.1:5985/wsman', auth=(erab, pasa), transport='ntlm')
+for izena, ps in (('DNS', DNS), ('DHCP', DHCP)):
+    print('===== WS_T6: ' + izena + ' =====', flush=True)
+    r = s.run_ps(ps)
+    print(r.std_out.decode('utf-8', 'replace'))
+    if r.std_err:
+        print('ERROREAK:', r.std_err.decode('utf-8', 'replace')[:3000])
+PY
+}
+
+APACHE_B64=$(base64 -w0 <<'EOS'
+echo ">> $(hostname)"
+B=/root/apache2.bak-$(date +%F-%H%M%S)
+cp -a /etc/apache2 "$B"
+cat > /etc/apache2/conf-available/segurtasuna.conf <<'EOF'
+# SZI: Apache-ren segurtasun-ezarpenak
+ServerTokens Prod
+ServerSignature Off
+TraceEnable Off
+<IfModule mod_ssl.c>
+    SSLProtocol -all +TLSv1.2 +TLSv1.3
+    SSLHonorCipherOrder on
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+EOF
+a2enmod -q headers >/dev/null 2>&1
+a2enconf -q segurtasuna >/dev/null 2>&1
+for f in /etc/apache2/sites-enabled/*; do
+  grep -qi '<VirtualHost \*:80>' "$f" || continue
+  grep -qiE '^\s*(Redirect|RewriteRule)' "$f" && continue
+  sn=$(grep -iE '^\s*ServerName' "$f" | head -1 | awk '{print $2}')
+  [ -n "$sn" ] || continue
+  sed -i "/<VirtualHost \*:80>/a\    Redirect permanent / https://$sn/" "$f"
+  echo "Birbideraketa gehituta: $f -> https://$sn/"
+done
+if apache2ctl configtest 2>&1 | grep -q 'Syntax OK'; then
+  systemctl reload apache2 && echo "Konfigurazioa zuzena, Apache birkargatuta (babeskopia: $B)"
+else
+  echo "ERROREA konfigurazioan, aldaketak desegiten:"; apache2ctl configtest
+  rm -rf /etc/apache2 && cp -a "$B" /etc/apache2 && systemctl reload apache2
+fi
+sleep 1
+echo "--- http";  curl -sI  http://localhost  | grep -iE '^(HTTP|Server|Location)'
+echo "--- https"; curl -skI https://localhost | grep -iE '^(HTTP|Server|X-Frame|X-Content|Referrer)'
+echo "--- TLS 1.1 (ukatu behar da)"; openssl s_client -connect localhost:443 -tls1_1 </dev/null 2>&1 | grep -iE 'alert|no protocols|wrong version|Protocol  *:' | head -2
+echo "--- TLS 1.2"; openssl s_client -connect localhost:443 -tls1_2 </dev/null 2>&1 | grep -E 'Protocol  *:' | head -1
+EOS
+)
+
+web() {
+  for h in "GLPI 192.168.10.3" "Intraneta 192.168.10.7" "WordPress 192.168.20.10"; do
+    set -- $h; izena=$1; ip=$2
+    echo "===== $izena ($ip) ====="
+    timeout 3 bash -c "</dev/tcp/$ip/22" 2>/dev/null || { echo "SSH (22) ez dago eskuragarri $ip-n"; continue; }
+    read -r -p "$izena-ko erabiltzailea [administrador]: " u </dev/tty; u=${u:-administrador}
+    ssh -t -o StrictHostKeyChecking=accept-new "$u@$ip" "echo $APACHE_B64 | base64 -d > /tmp/szi-apache.sh && sudo bash /tmp/szi-apache.sh; rm -f /tmp/szi-apache.sh" </dev/tty
+  done
+}
+
+case "$MODUA" in
+  ws)  hasi_sarea; ws ;;
+  web) hasi_sarea; web ;;
+  *)   echo "Erabilera: ... | bash -s ws   (DNS eta DHCP)   edo   ... | bash -s web   (Apache)" ;;
+esac
+}
+main "$@"
