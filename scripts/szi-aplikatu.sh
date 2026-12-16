@@ -138,12 +138,61 @@ Get-DhcpServerv4Scope | % {
 Get-DhcpServerv4DnsSetting | Select DynamicUpdates,DeleteDnsRROnLeaseExpiry,UpdateDnsRRForOlderClients | Format-List | Out-String
 '''
 
+GLPI = r'''
+$ErrorActionPreference = 'Continue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$dom = (Get-ADDomain).DNSRoot; $dn = (Get-ADDomain).DistinguishedName
+$dir = "C:\Windows\SYSVOL\sysvol\$dom\scripts\glpi"
+New-Item $dir -ItemType Directory -Force | Out-Null
+if(-not (Test-Path "$dir\glpi-agent.msi")){
+  $rel = Invoke-RestMethod -UseBasicParsing https://api.github.com/repos/glpi-project/glpi-agent/releases/latest
+  $a = $rel.assets | ? { $_.name -match '^GLPI-Agent-[\d\.]+-x64\.msi$' } | Select -First 1
+  Invoke-WebRequest -UseBasicParsing $a.browser_download_url -OutFile "$dir\glpi-agent.msi"
+  "MSI deskargatuta: $($a.name)"
+} else { 'MSI badago' }
+$cmd = @"
+@echo off
+rem GLPI Agent: instalatu (behin) eta astero inbentarioa bidali
+if not exist "C:\Program Files\GLPI-Agent\glpi-agent.bat" msiexec /i "\\$dom\SYSVOL\$dom\scripts\glpi\glpi-agent.msi" /quiet SERVER=https://glpi.core.eus/front/inventory.php EXECMODE=3 NO_SSL_CHECK=1 RUNNOW=1
+schtasks /create /tn "GLPI inbentarioa" /tr "\"C:\Program Files\GLPI-Agent\glpi-agent.bat\"" /sc weekly /d MON /st 10:00 /ru SYSTEM /rl HIGHEST /f >nul
+"@
+Set-Content "$dir\glpi-agent.cmd" -Value $cmd -Encoding Ascii
+'glpi-agent.cmd sortuta'
+'''
+
+GLPI2 = r'''
+$ErrorActionPreference = 'Continue'
+$dom = (Get-ADDomain).DNSRoot; $dn = (Get-ADDomain).DistinguishedName
+$dir = "C:\Windows\SYSVOL\sysvol\$dom\scripts\glpi"
+Import-Module GroupPolicy
+$gpo = Get-GPO -Name 'GLPI Agent' -EA SilentlyContinue
+if(-not $gpo){ $gpo = New-GPO -Name 'GLPI Agent' -Comment 'GLPI Agent instalatu eta astero inbentarioa (astelehenetan 10:00)'; 'GPO sortuta: GLPI Agent' } else { 'GPO badago: GLPI Agent' }
+if(-not ((Get-GPInheritance -Target $dn).GpoLinks.DisplayName -contains 'GLPI Agent')){ New-GPLink -Name 'GLPI Agent' -Target $dn | Out-Null; "GPO lotuta: $dn" }
+$id = $gpo.Id.ToString('B').ToUpper()
+$pol = "C:\Windows\SYSVOL\sysvol\$dom\Policies\$id"
+New-Item "$pol\Machine\Scripts\Startup" -ItemType Directory -Force | Out-Null
+Copy-Item "$dir\glpi-agent.cmd" "$pol\Machine\Scripts\Startup\glpi-agent.cmd" -Force
+Set-Content "$pol\Machine\Scripts\scripts.ini" -Encoding Unicode -Value "`r`n[Startup]`r`n0CmdLine=glpi-agent.cmd`r`n0Parameters=`r`n"
+$de = [ADSI]"LDAP://CN=$id,CN=Policies,CN=System,$dn"
+$ext = '[{42B5FAAE-6536-11D2-AE5A-0000F87571E3}{40B6664F-4972-11D1-A7CA-0000F87571E3}]'
+if("$($de.gPCMachineExtensionNames)" -notlike '*42B5FAAE*'){ $de.Put('gPCMachineExtensionNames', "$($de.gPCMachineExtensionNames)$ext") }
+$v = [int]"$($de.versionNumber)" + 1; $de.Put('versionNumber', $v); $de.SetInfo()
+(Get-Content "$pol\GPT.INI") -replace '^Version=.*', "Version=$v" | Set-Content "$pol\GPT.INI" -Encoding Ascii
+"GPO abioko script-a: glpi-agent.cmd (bertsioa $v)"
+'--- WS_T6-n bertan exekutatu (inbentarioa orain) ---'
+cmd /c "$dir\glpi-agent.cmd"
+Start-Sleep 5
+if(Test-Path 'C:\Program Files\GLPI-Agent\glpi-agent.bat'){ 'GLPI Agent instalatuta WS_T6-n' } else { 'ADI: ez da instalatu' }
+schtasks /query /tn "GLPI inbentarioa" /fo LIST | Select-String 'TaskName|Next Run|Siguiente|Status|Estado'
+Get-GPO -Name 'GLPI Agent' | Select DisplayName,GpoStatus,@{n='Ordenagailua';e={$_.Computer.DSVersion}} | Format-List | Out-String
+'''
+
 tty = open('/dev/tty')
 print('WS_T6-ko administratzailea [CORE\\Administrador]: ', end='', flush=True)
 erab = tty.readline().strip() or 'CORE\\Administrador'
 pasa = getpass.getpass('Pasahitza: ')
 s = winrm.Session('http://192.168.10.1:5985/wsman', auth=(erab, pasa), transport='ntlm')
-for izena, ps in (('DNS', DNS), ('DHCP', DHCP)):
+for izena, ps in (('DNS', DNS), ('DHCP', DHCP), ('GLPI Agent: MSIa', GLPI), ('GLPI Agent: GPOa', GLPI2)):
     print('===== WS_T6: ' + izena + ' =====', flush=True)
     r = s.run_ps(ps)
     print(r.std_out.decode('utf-8', 'replace'))
