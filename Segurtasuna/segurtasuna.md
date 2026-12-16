@@ -1,3 +1,9 @@
+# SEG: Segurtasuna
+
+> **SEG dokumentu osagarriak:**
+> - [Kontingentzia plana](kontingentzia_plana.md): enpresaren deskribapena, aktiboak eta arrisku-kasuak
+> - [DBLO plana](DBLO_plana.md): datu pertsonalen babesa eta aplikatu beharreko legedia
+
 **1\. Sarea**
 
 Bi Pfsense suebaki ditugu, enpresa bakoitzean bat: 192.168.71.136 eta 192.168.71.137 helbideetan.
