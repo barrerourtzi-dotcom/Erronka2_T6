@@ -25,6 +25,11 @@
   subtitle: MariaDB eta MongoDB
   url: /Dokumentazioa_DB.html
   icon: "⛁"
+- title: SEG
+  subtitle: Segurtasuna
+  url: /Segurtasuna/segurtasuna.html
+  prefix: /Segurtasuna/
+  icon: "🔒"
 - title: Jasangarritasuna
   subtitle: Jasangarritasun plana
   url: /Jasangarritasun_plana.html
