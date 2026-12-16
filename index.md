@@ -41,7 +41,7 @@ title: 2. Erronka
     <h3>WAE</h3>
     <p>GLPI, WordPress, GitHub biltegia eta plangintza.</p>
   </a>
-  <a class="card" href="Dokumentazioa_SEG.html">
+  <a class="card" href="Segurtasuna%20dokumentazioa/segurtasuna.html">
     <div class="card-icon">🔒</div>
     <h3>SEG</h3>
     <p>Kontingentzia-plana, pasahitzak, sarbide fisikoa, suebakia, VPN eta IDS.</p>
