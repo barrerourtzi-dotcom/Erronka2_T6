@@ -31,7 +31,7 @@ ws() {
   python3 -c 'import winrm' 2>/dev/null || { echo ">> python3-winrm instalatzen..."; apt-get install -y -qq python3-winrm >/dev/null; }
   timeout 3 bash -c '</dev/tcp/192.168.10.1/5985' 2>/dev/null || { echo "WS_T6: 5985 portua (WinRM) itxita"; return 1; }
   python3 - <<'PY'
-import getpass, hashlib, struct, sys
+import base64, getpass, hashlib, html, re, struct, sys
 
 # OpenSSL 3-k MD4 desgaituta du, eta NTLM-k behar du: Python hutsezko MD4 bat (prozesu honetarako bakarrik)
 def _md4(data):
@@ -194,10 +194,15 @@ pasa = getpass.getpass('Pasahitza: ')
 s = winrm.Session('http://192.168.10.1:5985/wsman', auth=(erab, pasa), transport='ntlm')
 for izena, ps in (('DNS', DNS), ('DHCP', DHCP), ('GLPI Agent: MSIa', GLPI), ('GLPI Agent: GPOa', GLPI2)):
     print('===== WS_T6: ' + izena + ' =====', flush=True)
-    r = s.run_ps(ps)
-    print(r.std_out.decode('utf-8', 'replace'))
-    if r.std_err:
-        print('ERROREAK:', r.std_err.decode('utf-8', 'replace')[:3000])
+    # run_ps-k akats bat du Python 3-rekin (CLIXML garbitzean); komandoa guk kodetzen dugu
+    b64 = base64.b64encode(('$ProgressPreference = "SilentlyContinue"\n' + ps).encode('utf_16_le')).decode('ascii')
+    r = s.run_cmd('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', b64])
+    print(r.std_out.decode('utf-8', 'replace'), flush=True)
+    err = r.std_err.decode('utf-8', 'replace')
+    if err.startswith('#< CLIXML'):
+        err = '\n'.join(html.unescape(m).replace('_x000D__x000A_', '') for m in re.findall(r'<S S="Error">(.*?)</S>', err))
+    if err.strip():
+        print('ERROREAK:', err[:3000], flush=True)
 PY
 }
 
