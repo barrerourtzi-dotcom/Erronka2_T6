@@ -1,3 +1,5 @@
+[← SEG: Segurtasuna](segurtasuna.md)
+
 **DBLO PLANA – DATU PERTSONALEN BABESA**
 ========================================
 
