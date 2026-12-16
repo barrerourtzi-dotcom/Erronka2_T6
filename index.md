@@ -56,7 +56,7 @@ title: 2. Erronka
     <h3>Datu-baseak</h3>
     <p>MySQL eta MongoDB, erabiltzaileak eta baimenak.</p>
   </a>
-  <a class="card" href="Jasangarritasun_Plana-Core.html">
+  <a class="card" href="Jasangarritasun_plana.html">
     <div class="card-icon">♻</div>
     <h3>Jasangarritasuna</h3>
     <p>Core-ren jasangarritasun plana: ingurumena, gizartea eta gobernantza.</p>
