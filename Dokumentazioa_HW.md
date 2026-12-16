@@ -404,12 +404,12 @@ GPOa eta script-a [`szi-aplikatu.sh`](scripts/szi-aplikatu.sh) script-arekin sor
 | Ekipoa | Nola instalatu da | Emaitza (2026-12-16) |
 |---|---|---|
 | WS_T6 (ZRB-01) | Script-a zerbitzarian bertan exekutatuta | Agentea instalatuta (07:05) eta **inbentarioa GLPIn**: sistema eragilea, 24 osagai, 34 programa, 3 bolumen eta sare-portua, "GLPI Native Inventory" iturriarekin |
-| W11Bez2 (BEZ-02) | **GPOa**, ekipoa berrabiaraztean, inork ezer egin gabe | Agentea instalatuta eta GLPIn erregistratuta (07:15) |
+| W11Bez2 (BEZ-02) | **GPOa**, ekipoa berrabiaraztean, inork ezer egin gabe | Agentea instalatuta (07:15) eta **inbentarioa GLPIn** (07:17) |
 | W11Bez1 (BEZ-01) | GPOa | Hurrengo abioan (GPO berri baten abioko script-ak bi berrabiarazte behar izan ditzake Windows 11n) |
 
 Windows 11n GPO berri baten abioko script-ak lehen berrabiaraztean GPOa deskargatzen du eta hurrengoan exekutatzen du ("fast logon optimization"). Horregatik bezeroak bi aldiz berrabiarazi ditugu Proxmox-etik.
 
-![GLPI: agenteak erregistratuta (WS_T6 eta W11Bez2)](Irudiak/hw2-08-glpi-agenteak.jpg)
+![GLPI: agenteak eta haien ekipoak (WS_T6 eta W11Bez2)](Irudiak/hw2-08-glpi-agenteak.jpg)
 
 ![GLPI: WS_T6 automatikoki inbentariatuta](Irudiak/hw2-09-glpi-ws-t6-inbentarioa.jpg)
 
