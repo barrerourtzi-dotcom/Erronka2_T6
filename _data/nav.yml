@@ -25,3 +25,7 @@
   subtitle: MariaDB eta MongoDB
   url: /Dokumentazioa_DB.html
   icon: "⛁"
+- title: Jasangarritasuna
+  subtitle: Jasangarritasun plana
+  url: /Jasangarritasun_plana.html
+  icon: "♻"
