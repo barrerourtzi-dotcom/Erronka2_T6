@@ -29,6 +29,7 @@ DNS zerbitzaria WS_T6 da, eta zona guztiak Active Directoryn integratuta daude: 
 | `core.eus` | Zuzena | Erabiltzaileek erabiltzen dituzten zerbitzuen izenak (web, SFTP, bideokonferentzia, NAS) |
 | `10.168.192.in-addr.arpa` | Alderantzizkoa | Infraestruktura sareko IPetatik izena lortzeko |
 | `20.168.192.in-addr.arpa` | Alderantzizkoa | DMZko IPetatik izena lortzeko |
+| `40.168.192.in-addr.arpa` | Alderantzizkoa | Intranetako bezeroen IPetatik izena lortzeko (DHCPak betetzen du automatikoki) |
 
 `core.lan` barneko izena da eta ez da Interneten ateratzen. `core.eus` enpresaren izen publikoa da: barnean DNS zerbitzari honek ebazten du, barneko IPekin, eta horrela langileek izen bera erabiltzen dute bulegoan zein etxetik (VPNak WS_T6 erabiltzen du DNS gisa). Interneterako DNS publikoan DMZko zerbitzuak bakarrik argitaratu beharko lirateke (`www.core.eus` eta `sftp.core.eus`), kanpotik sar daitezkeen bakarrak direlako.
 
@@ -47,18 +48,31 @@ DNS zerbitzaria WS_T6 da, eta zona guztiak Active Directoryn integratuta daude: 
 | intranet.core.eus | A | 192.168.10.7 | Intraneta |
 | jitsi.core.eus | A | 192.168.10.2 | Jitsi Meet |
 | www.core.eus | A | 192.168.20.10 | WordPress |
-| nas.core.eus | A | 192.168.71.188 | NAS (OpenMediaVault) |
+| nas.core.eus | A | 192.168.10.8 | NAS (OpenMediaVault) |
 | sftp.core.eus | A | 192.168.20.9 | SFTP |
 
 ![core.eus zonaren erregistroak](Irudiak/szi2-03-dns-core-eus.png)
 
-Alderantzizko zonetan zerbitzari bakoitzaren PTR erregistroa dago, izen osoarekin (`jitsi.core.eus.`, `glpi.core.eus.`, `intranet.core.eus.`, `www.core.eus.`, `sftp.core.eus.`). PTR erregistroek IP batetik izena lortzeko balio dute: adibidez, logetan IPen ordez izenak ikusteko, eta posta-zerbitzari batzuek ere egiaztatzen dute.
+Alderantzizko zonetan zerbitzari bakoitzaren PTR erregistroa dago, izen osoarekin (`ws_t6.core.lan.`, `jitsi.core.eus.`, `glpi.core.eus.`, `intranet.core.eus.`, `nas.core.lan.`, `www.core.eus.`, `sftp.core.eus.`). `core.lan` zonan `nas.core.lan` erregistroa ere badago (192.168.10.8), NASa domeinuko izenarekin ere aurkitzeko. PTR erregistroek IP batetik izena lortzeko balio dute: adibidez, logetan IPen ordez izenak ikusteko, eta posta-zerbitzari batzuek ere egiaztatzen dute.
 
 ![10.168.192.in-addr.arpa zonako PTR erregistroak](Irudiak/szi2-05-dns-ptr-10.png)
 
 ![20.168.192.in-addr.arpa zonako PTR erregistroak](Irudiak/szi2-06-dns-ptr-20.png)
 
-### 2.3 Baldintzapeko birbidaltzailea
+### 2.3 Optimizazioa eta segurtasuna
+
+| Ezarpena | Zertarako |
+|---|---|
+| Zona guztiak AD-n integratuta | Erreplikazio automatikoa beste domeinu-kontrolatzaileekin, eta zona-transferentziarik gabe |
+| Eguneraketa dinamiko **seguruak bakarrik** (`Secure`) | Domeinuko ekipoek bakarrik erregistra ditzakete beren izenak (Kerberos bidez autentifikatuta); kanpoko ekipo batek ezin du erregistro bat ordezkatu |
+| *Scavenging* (7 egunero) | Erregistro dinamiko zaharrak automatikoki ezabatzen dira (adibidez sarera gehiago konektatzen ez den ekipo batena); erregistro finkoak (zerbitzariak) ez dira ukitzen |
+| `40.168.192.in-addr.arpa` zona | Intranetako bezeroek ere PTR erregistroa dute, DHCPak sortua |
+
+Aldaketak [`szi-aplikatu.sh`](scripts/szi-aplikatu.sh) script-arekin aplikatu ditugu (`ws` modua), WinRM bidez WS_T6-ra konektatuta. Probak WS_T6 DNS zerbitzariari zuzenean eginda:
+
+![DNS probak: PTR erregistroak, nas.core.lan/nas.core.eus eta 40.x zona](Irudiak/szi2-19-dns-probak.png)
+
+### 2.4 Baldintzapeko birbidaltzailea
 
 2. enpresaren domeinuko izenak ebazteko, `sirena.lan` zonarako baldintzapeko birbidaltzaile bat dugu, WS-Sirena zerbitzarira (192.168.30.1) zuzendua, IPsec VPNaren bidez. Xehetasunak SEA dokumentazioan.
 
@@ -68,7 +82,7 @@ DHCP zerbitzaria WS_T6 da, eta bi esparru ditu:
 
 | Esparrua | Sarea | Tartea | Atebidea (003) | DNS (006) | Domeinua (015) |
 |---|---|---|---|---|---|
-| `dhcp` | 192.168.10.0/24 (Infraestruktura) | 1. erronkan definitua | 192.168.10.254 | 192.168.10.1 | core.lan |
+| `dhcp` | 192.168.10.0/24 (Infraestruktura) | 192.168.10.51 – 192.168.10.250 | 192.168.10.254 | 192.168.10.1 | core.lan |
 | `Vlan40` | 192.168.40.0/24 (Intraneta) | 192.168.40.50 – 192.168.40.250 | 192.168.40.254 | 192.168.10.1 | core.lan |
 
 DHCP zerbitzari bakarra erabiltzen dugu sare guztietarako, esleipen guztiak leku bakarrean ikusteko eta DNS dinamikoa domeinuarekin integratzeko. Intranetako ekipoak beste sare batean daudenez, pfSense-k DHCP eskaerak WS_T6 zerbitzarira birbidaltzen ditu (DHCP relay). Esparru bakoitzak bere sareko atebidea ematen du (pfSense-ren interfazea), eta DNS gisa beti WS_T6, domeinuko izenak ebazteko.
@@ -80,6 +94,18 @@ Zerbitzariek (GLPI, intraneta, Jitsi, SFTP, WordPress) IP finkoa dute, haien IPa
 ![Vlan40 esparruaren helbide-tartea](Irudiak/szi2-08-dhcp-tartea-40.png)
 
 ![Vlan40 esparruaren aukerak](Irudiak/szi2-09-dhcp-aukerak-40.png)
+
+### 3.1 Konfigurazio aurreratua
+
+| Ezarpena | Zer egiten du |
+|---|---|
+| Tarteak IP finkoetatik kanpo | `dhcp` esparruaren tartea .51–.250 da: zerbitzarien IP finkoak (.1–.8) eta pfSense (.254) tartetik kanpo daude, eta beraz ez da bazterketarik behar. Script-ak egiaztatu egiten du, eta tarte barruan legokeen IP finko bakoitzarentzat bazterketa sortuko luke |
+| Erreserbak | Intranetako bezeroek beti IP bera jasotzen dute, MAC helbidearen arabera: **W11Bez1** → 192.168.40.50 (`BC:24:11:05:9C:25`) eta **W11Bez2** → 192.168.40.51 (`BC:24:11:32:58:02`). Suebakiaren arauetan eta GLPI-n ekipo bakoitza beti IP berean aurkitzen da |
+| Esleipen-iraupena | Infraestruktura: 1 egun (86400 s, 051 aukera). Intraneta: 10 ordu (36000 s), lanaldi bat |
+| DNS dinamikoa | DHCPak bezeroen A eta PTR erregistroak sortzen ditu DNSan (`DynamicUpdates: Always`), DNS dinamikoa onartzen ez duten bezeroentzat ere (`UpdateDnsRRForOlderClients`), eta esleipena iraungitzean ezabatzen ditu (`DeleteDnsRROnLeaseExpiry`) |
+| DHCP relay | pfSense-k Intranetako eskaerak WS_T6-ra birbidaltzen ditu, zerbitzari bakarrak bi sareak kudeatzeko |
+
+![DHCP: erreserbak, aukerak eta DNS dinamikoa](Irudiak/szi2-20-dhcp-erreserbak.jpg)
 
 Intranetako bi bezeroek esparru honetatik hartu dute IPa:
 
