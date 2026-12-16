@@ -98,9 +98,9 @@ DMZko azpisarean kokatu dugu, WordPress zerbitzariaren ondoan baina makina birtu
 Horrez gain, azpiegituraren azpisarean bigarren OpenCanary makina bat ezartzea aurreikusten da, bertako zerbitzarietara zuzendutako baimenik gabeko konexio-saiakerak eta barneko mugimendu susmagarriak hautemateko.
 
 
-**4\. VPN**
+**3\. VPN**
 
-**4.1. Etxetik enpresara tunela**
+**3.1. Etxetik enpresara tunela**
 
 Enpresako langileak beraien etxeetatik enpresako sarera era seguruan konektatzeko **OpenVPN** aukeratu dugu, informazioaren konfidentzialtasuna nahiz osotasuna bermatzeko irtenbide aproposena dela uste baitugu.
 
@@ -112,7 +112,7 @@ Azkenik, sareko diseinuari dagokionez, OpenVPN oso malgua da eta sistema eragile
 
 Langileak enpresara konektatu ahal izateko, bertako Active Direcoryko erabiltzaileak erabiliz sartu ahal izateko konfiguratu dugu.
 
-**4.2. 1.enpresatik 2.enpresara tunela**
+**3.2. 1.enpresatik 2.enpresara tunela**
 
 Lehenengo eta bigarren enpresen arteko lotura segurua ezartzeko **IPsec** protokoloa aukeratu dugu, *Site-to-Site* (egoitzatik egoitzara) konexioetarako estandarrik sendoena eta eraginkorrena delako, enpresaren segurtasun-planak eskatzen dituen bermeak betez.
 
