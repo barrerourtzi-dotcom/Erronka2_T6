@@ -212,7 +212,22 @@ Kopiak NAS-01 ekipoan gordetzen dira (OpenMediaVault, fisikoa), klusterretik kan
 | Partekatzea | `datos` (SMB/CIFS), `/proxmox` azpikarpeta |
 | Sarbidea | Proxmox-eko hiru nodoak bakarrik, TCP 445 portuan (pfSense-ko `PROXMOX_NODOAK` aliasa eta WAN araua). Web interfazea LANetik eta VPNtik |
 
-<!-- EGITEKO: OMV-ren argazkiak (Storage > RAID Management: RAID 5 eta diskoak; File Systems: tamaina eta erabilera). -->
+RAIDa software bidezkoa da (Linux `mdadm`, OMVk kudeatua): `/dev/md0`, RAID 5, `clean` egoeran, hiru diskorekin. RAID 5-ean disko bakoitzaren tamaina txikienera mugatzen da kapazitatea, eta disko baten tamaina paritaterako erabiltzen da: 3 x 465,76 GiB → **931,27 GiB** erabilgarri. Disko bat hondatuz gero, beste biekin datuak berreraikitzen dira.
+
+| Diskoa | Eredua | Tamaina | RAIDean |
+|---|---|---|---|
+| `/dev/sda` | Seagate ST1000DM003 | 931,51 GiB | Bai |
+| `/dev/sdb` | WD WD5000AZLX | 465,76 GiB | Ez (sistema) |
+| `/dev/sdc` | Samsung HD502HJ | 465,76 GiB | Bai |
+| `/dev/sdd` | Seagate ST1000DM003 | 931,51 GiB | Bai |
+
+Hobetzeko: `sdc` 1 TB-ko disko batekin ordezkatzean, RAIDa hazi daiteke (~1,8 TiB), diskoen tamaina berdinduta.
+
+![OMV: RAID 5 (/dev/md0, clean, 3 disko)](Irudiak/hw2-02-nas-raid5.jpg)
+
+![OMV: NASeko diskoak](Irudiak/hw2-03-nas-diskoak.jpg)
+
+![OMV: fitxategi-sistema (EXT4, md0)](Irudiak/hw2-04-nas-fitxategi-sistema.jpg)
 
 ### 8.4 Softwarea
 
@@ -261,7 +276,20 @@ pct restore 902 /mnt/pve/nas/dump/vzdump-lxc-102-<data>.tar.zst --storage ceph-v
 
 `--unique 1` aukerak MAC helbide berriak sortzen ditu, jatorrizko makinarekin gatazkarik ez izateko.
 
-<!-- EGITEKO: berreskuratze-proba (GLPI-Backup 101 → VMID 901, ceph-vm), denbora neurtu eta argazkiak. -->
+**Berreskuratze-proba (2026-12-16):** GLPI-Backup makinaren (101) azken kopia (`vzdump-qemu-101-2026_12_15-14_27_01.vma.zst`) VMID 901 berri batean berreskuratu dugu, `ceph-vm` biltegian, pve2 nodoan, `--unique` aukerarekin.
+
+| Neurria | Emaitza |
+|---|---|
+| Diskoaren tamaina | 40 GB (kopian 3 GB, `zstd` eta disko hutsaren zatiak konprimituta: %86 hutsik) |
+| Iraupena | **83 segundo** (08:06:58 – 08:08:21) |
+| Emaitza | `TASK OK`. Makina piztu da eta Ubuntu eta MariaDB abiarazi dira |
+| Sarea | Sare-txartela deskonektatuta (`link_down=1`) piztu dugu, jatorrizko makinarekin IP gatazkarik ez izateko |
+
+Proba egiaztatu ondoren 901 makina ezabatu dugu. RTO helburua (ordu 1 baino gutxiago) betetzen da sobera.
+
+![Berreskuratutako makina (901) pve2-n, ceph-vm biltegian](Irudiak/hw2-06-berreskuratze-vm901.jpg)
+
+![Berreskuratutako makinaren abioa](Irudiak/hw2-07-berreskuratze-abioa.jpg)
 
 ### 8.7 Jarraipena
 
@@ -342,7 +370,52 @@ Pauso guztiak lan-orduetatik kanpo egingo lirateke, eta bat bakarrik aldi berean
 
 Plan honekin klusterrak ez du inoiz zerbitzurik gelditzen: nodo bat itzali behar denean, haren makinak beste nodoetara migratzen dira lehenago.
 
-## 10. Prezioen iturriak
+## 10. Inbentario automatikoa (GLPI Agent)
+
+6. ataleko inbentarioa GLPIn kudeatzen da. Ekipoz ekipo ibili gabe datuak eguneratuta izateko, **GLPI Agent** instalatu dugu: ekipo bakoitzak bere hardware eta software zerrenda bidaltzen dio GLPI zerbitzariari (`https://glpi.core.eus/front/inventory.php`) sare bidez, **astean behin**.
+
+### 10.1 GLPI zerbitzaria
+
+GLPIren inbentario natiboa aktibatuta dago (**Administrazioa → Inbentarioa**), eta inbentarioaren maiztasuna **168 ordu** da (astebete): agente batek astebete baino gehiago ematen badu inbentariorik bidali gabe, GLPIk ekipoa eguneratu gabe dagoela ikusten du.
+
+![GLPI: inbentarioa aktibatuta, maiztasuna 168 ordu](Irudiak/hw2-01-glpi-inbentarioa-konfig.jpg)
+
+### 10.2 Windows ekipoetan banatzea: GPOa
+
+Windows ekipoetan agentea **GPO** baten bidez banatzen da, eskuz instalatu gabe:
+
+| Elementua | Balioa |
+|---|---|
+| GPOa | `GLPI Agent`, domeinuaren erroari lotua (`DC=core,DC=lan`): ekipo guztiei aplikatzen zaie |
+| Instalatzailea | `\\core.lan\SYSVOL\core.lan\scripts\glpi\glpi-agent.msi` (GLPI Agent 1.22, GitHub-eko azken bertsioa) |
+| Abioko script-a | `glpi-agent.cmd` (Ordenagailuaren konfigurazioa → Script-ak → Abioa) |
+
+Script-ak bi gauza egiten ditu ekipoa pizten den bakoitzean:
+
+1. Agentea instalatuta ez badago, MSIa isilean instalatzen du (`SERVER=https://glpi.core.eus/front/inventory.php`, `RUNNOW=1`: instalatu bezain laster lehen inbentarioa bidaltzen du).
+2. **"GLPI inbentarioa"** ataza programatua sortzen du: **astelehenero 10:00etan**, SYSTEM kontuarekin, `glpi-agent.bat` exekutatzen du eta inbentarioa GLPIra bidaltzen du.
+
+GPOa eta script-a [`szi-aplikatu.sh`](scripts/szi-aplikatu.sh) script-arekin sortu ditugu (`ws` modua, WinRM bidez WS_T6-n), eta WS_T6-n bertan exekutatu dugu berehala.
+
+![GLPI Agent GPOa sortuta eta WS_T6-n instalatuta](Irudiak/hw2-05-glpi-agent-gpo.jpg)
+
+### 10.3 Emaitza
+
+| Ekipoa | Nola instalatu da | Emaitza (2026-12-16) |
+|---|---|---|
+| WS_T6 (ZRB-01) | Script-a zerbitzarian bertan exekutatuta | Agentea instalatuta (07:05) eta **inbentarioa GLPIn**: sistema eragilea, 24 osagai, 34 programa, 3 bolumen eta sare-portua, "GLPI Native Inventory" iturriarekin |
+| W11Bez2 (BEZ-02) | **GPOa**, ekipoa berrabiaraztean, inork ezer egin gabe | Agentea instalatuta eta GLPIn erregistratuta (07:15) |
+| W11Bez1 (BEZ-01) | GPOa | Hurrengo abioan (GPO berri baten abioko script-ak bi berrabiarazte behar izan ditzake Windows 11n) |
+
+Windows 11n GPO berri baten abioko script-ak lehen berrabiaraztean GPOa deskargatzen du eta hurrengoan exekutatzen du ("fast logon optimization"). Horregatik bezeroak bi aldiz berrabiarazi ditugu Proxmox-etik.
+
+![GLPI: agenteak erregistratuta (WS_T6 eta W11Bez2)](Irudiak/hw2-08-glpi-agenteak.jpg)
+
+![GLPI: WS_T6 automatikoki inbentariatuta](Irudiak/hw2-09-glpi-ws-t6-inbentarioa.jpg)
+
+Hemendik aurrera ekipo bakoitzak astelehenero bidaltzen du bere inbentarioa, eta domeinura sartzen den ekipo berri batek automatikoki instalatzen du agentea lehen abioetan.
+
+## 11. Prezioen iturriak
 
 - Zerbitzariak: <https://www.pccomponentes.com/servidor-dell-poweredge-t160-intel-xeon-6315p-32gb-2tb-torre-no-os>
 - Bezeroak: <https://www.pccomponentes.com/categorias/mini-pcs>
